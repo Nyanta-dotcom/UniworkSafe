@@ -1,0 +1,11 @@
+node_modules
+dist
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+.vercel
+
+# Tài liệu cuộc thi, không đưa lên kho
+UniWorkSafe.pdf
+Poster.png
