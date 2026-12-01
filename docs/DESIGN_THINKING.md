@@ -62,6 +62,10 @@ Mục tiêu:
 | P-S3 mất cân bằng, rớt GPA | HMW3 | Máy tính chi phí cơ hội (thu nhập tháng so với học phí học lại 3 tín chỉ), thời gian biểu khóa sau 22:00 | Có |
 | P-S4 sợ bị trừ lương | HMW6 | Điều 5: không phạt tiền, không trừ lương; thẩm định tin cảnh báo cụm "phạt", "trừ lương" | Có |
 | P-S5 lộ thông tin cá nhân | HMW4 | Ứng tuyển bằng bài tình huống, không gửi CV; MSSV, SĐT chỉ xuất hiện trên biên bản khi đã được mời ký | Có |
+| P-R1 tin nhắn rác, hỏi cho vui | HMW4 | Chỉ nhắn tin được sau khi đã nộp bài tình huống | Có (vòng 4) |
+| P-S1 bị dụ qua tin nhắn riêng | HMW1 | Cảnh báo nội dung rủi ro ngay trong tin nhắn, chặn và báo cáo | Có (vòng 4) |
+| Tin loãng, không đúng nhu cầu | HMW4 | Lọc theo tệp việc; quảng bá chỉ hiện với đúng tệp | Có (vòng 4) |
+| G-R1 tuyển nhanh người phù hợp | HMW4 | Ảnh nhận diện cơ sở; gói quảng bá cho tin đủ điều kiện an toàn | Có (vòng 4) |
 | G-S1 kênh việc đã sàng lọc | HMW1 | Huy hiệu cơ sở đã xác minh, điểm tín nhiệm cơ sở | Có |
 | P-R1, P-R2 tin nhắn rác, khó đánh giá thái độ | HMW4 | Bài tình huống 1 phút do chủ quán tự đặt, quản lý ứng viên (duyệt, từ chối, mời ký) | Có |
 | P-R5 / G-R3 ngại thủ tục | HMW2 | Thỏa thuận 1 trang tự điền từ hồ sơ hai bên, in ngay | Có |

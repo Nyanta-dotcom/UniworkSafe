@@ -1,6 +1,7 @@
 import clsx from 'clsx';
 import { CalendarCheck, CalendarX } from 'lucide-react';
-import { EXAM_LOOKAHEAD_DAYS, EXAM_NOTICE_DAYS, availableHoursOf, dayShort, daysFittingShift } from '../../lib/calc';
+import { useRecruiter } from '../../context/AppContext';
+import { EXAM_NOTICE_DAYS, availableHoursOf, dayShort, daysFittingShift } from '../../lib/calc';
 import { daysUntil, formatDay } from '../../lib/format';
 import type { Application, Job } from '../../types';
 import { examCountdown } from '../schedule/ExamSchedule';
@@ -8,13 +9,14 @@ import { examCountdown } from '../schedule/ExamSchedule';
 /** Lịch rảnh và lịch thi ứng viên gửi kèm, đối chiếu với ca mong muốn. */
 export default function ApplicantSchedule({ application, job }: { application: Application; job: Job }) {
   const { availability, exams } = application;
+  const lookahead = useRecruiter().settings.examLookaheadDays;
 
   if (!availability) {
     return <p className="mt-2 text-[13px] text-muted">Ứng viên không gửi kèm lịch rảnh và lịch thi.</p>;
   }
 
   const upcoming = (exams ?? []).filter((e) => daysUntil(e.date) >= 0);
-  const soon = upcoming.filter((e) => daysUntil(e.date) <= EXAM_LOOKAHEAD_DAYS);
+  const soon = upcoming.filter((e) => daysUntil(e.date) <= lookahead);
 
   return (
     <div className="mt-3 grid gap-3 rounded-lg border border-line p-3 sm:grid-cols-2">
@@ -67,7 +69,7 @@ export default function ApplicantSchedule({ application, job }: { application: A
         )}
         {soon.length > 0 && (
           <p className="mt-2 text-xs text-amber-800">
-            Có lịch thi trong {EXAM_LOOKAHEAD_DAYS} ngày tới. Nên tránh xếp ca sát ngày thi; sinh viên được đổi ca nếu báo trước{' '}
+            Có lịch thi trong {lookahead} ngày tới. Nên tránh xếp ca sát ngày thi; sinh viên được đổi ca nếu báo trước{' '}
             {EXAM_NOTICE_DAYS} ngày (Điều 4).
           </p>
         )}

@@ -97,7 +97,7 @@ export default function ReputationHub() {
               }}
               className={clsx(
                 'border-b-2 px-3 py-2.5 text-sm font-semibold',
-                view.key === v.key ? 'border-brand text-brand' : 'border-transparent text-muted hover:text-slate-900',
+                view.key === v.key ? 'border-brand text-link' : 'border-transparent text-muted hover:text-slate-900',
               )}
             >
               {v.label}
@@ -113,7 +113,7 @@ export default function ReputationHub() {
             <button
               type="button"
               aria-pressed={selected === 'all'}
-              className={clsx('w-full px-4 py-2 text-left text-[13px] font-semibold', selected === 'all' ? 'bg-brand-soft text-brand' : 'hover:bg-slate-100')}
+              className={clsx('w-full px-4 py-2 text-left text-[13px] font-semibold', selected === 'all' ? 'bg-brand-soft text-link' : 'hover:bg-slate-100')}
               onClick={() => setSelected('all')}
             >
               Tất cả ({inView.length} đánh giá)

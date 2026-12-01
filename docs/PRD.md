@@ -17,6 +17,29 @@
 
 ## 3. Functional Requirements
 
+### FR-10 Tệp việc làm
+- Mỗi tin thuộc một tệp: Ăn uống và cà phê, Bán lẻ, Giải trí và lưu trú, Văn phòng, Gia sư.
+- Sinh viên chọn tệp quan tâm (onboarding, bảng tin, Cài đặt). Tin ngoài tệp ẩn, có nút "Xem tất cả tin". Không chọn gì thì xem tất cả.
+
+### FR-11 Quảng bá trả phí (ví demo, không trừ tiền thật)
+- Gói Cơ bản 49.000đ/3 ngày/300 lượt; Tiêu chuẩn 99.000đ/7 ngày/1.000; Nổi bật 199.000đ/14 ngày/3.000.
+- Chỉ quảng bá tin đang mở, cơ sở đã xác minh, 0đ cọc, nội dung qua bộ thẩm định. Tối đa 2 tin tài trợ đứng đầu, chỉ với sinh viên đúng tệp, có nhãn "Được tài trợ".
+- Sinh viên mua "Bài ứng tuyển ưu tiên" 19.000đ. Cài đặt > Thanh toán: số dư, nạp demo, lịch sử.
+
+### FR-12 Ảnh của cơ sở
+- Thư viện tối đa 12 ảnh mỗi tài khoản (JPG, PNG, WebP, ≤ 5 MB, thu về 1600px); tối đa 3 ảnh mỗi tin; ảnh cửa hàng làm ảnh bìa hồ sơ.
+
+### FR-13 Nhắn tin
+- Chỉ mở được cuộc trò chuyện khi đã có bài ứng tuyển. Cảnh báo nội dung rủi ro; chặn, bỏ chặn (bên đã chặn), báo cáo (sinh viên); số tin chưa đọc trên tab.
+- AC-13.1: tin "đặt cọc 200k" hiện cảnh báo đỏ ở cả hai phía. AC-13.2: tài khoản khác không đọc được cuộc trò chuyện.
+
+### FR-9 Cài đặt (theo tài khoản)
+- Mở từ menu "Tôi" hoặc menu ☰. Bố cục: danh sách mục bên trái, thẻ cài đặt bên phải.
+- Chung: tải dữ liệu (JSON); đổi mật khẩu; tự đăng xuất khi không hoạt động; giao diện sáng/tối/theo hệ thống; giảm chuyển động; xem lại hướng dẫn.
+- Sinh viên: mặc định gửi kèm lịch; thời điểm cơ sở thấy SĐT và MSSV; ẩn tên khi đánh giá; giới hạn giờ làm tuần (8–20); mức nhạy thẩm định tin; nhắc biên bản chờ và lịch thi.
+- Nhà tuyển dụng: giá trị mặc định khi đăng tin (lương, cam kết, câu hỏi mẫu); khoảng nhắc lịch thi của sinh viên.
+- AC-9.1: cài đặt giữ sau khi tải lại, riêng từng tài khoản. AC-9.2: chọn "chỉ sau khi đồng ý" thì NTD không thấy SĐT, MSSV kể cả khi đã duyệt. AC-9.3: bản in A4 luôn nền trắng chữ đen dù đang ở giao diện tối.
+
 ### FR-8 Tài khoản và phân quyền (vòng 3, thay thế các mô tả "Role Switcher" bên dưới)
 - Đăng nhập, đăng ký, đăng xuất; hai loại tài khoản. Bỏ nút đổi vai trò trên navbar.
 - Điều hướng, tính năng và dữ liệu khác nhau theo vai trò: bảng ở `ARCHITECTURE.md` §2.

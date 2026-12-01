@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useApp } from '../../context/AppContext';
+import { useApp, useSession } from '../../context/AppContext';
 import { ERROR_MESSAGES } from '../../lib/errors';
 import type { Ratings, ReviewDirection } from '../../types';
 import Field from '../ui/Field';
@@ -16,6 +16,8 @@ interface Props {
 
 export default function AddReviewModal({ direction, targets, initialTargetId, onClose }: Props) {
   const { run, notify } = useApp();
+  const { settings } = useSession();
+  const anonymous = direction === 'student_to_employer' && settings.reviewAnonymous;
   const [targetId, setTargetId] = useState(initialTargetId);
   const [ratings, setRatings] = useState<Ratings>({});
   const [comment, setComment] = useState('');
@@ -68,6 +70,9 @@ export default function AddReviewModal({ direction, targets, initialTargetId, on
             />
           </div>
         ))}
+        {anonymous && (
+          <p className="text-xs text-muted">Đánh giá sẽ hiện tên "Sinh viên ẩn danh" (đổi trong Cài đặt).</p>
+        )}
         <Field label="Nhận xét" error={error} hint="Tối thiểu 10 ký tự, nêu sự việc cụ thể.">
           {(props) => <textarea {...props} rows={3} className="input" value={comment} onChange={(e) => setComment(e.target.value)} />}
         </Field>

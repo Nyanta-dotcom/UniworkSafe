@@ -27,7 +27,7 @@ export default function LeftSidebar({ filter, onFilter, onOpenGuide }: Props) {
         <Banner className="h-14" />
         <div className="px-3 pb-3">
           <button type="button" onClick={() => navigate('profile')} className="-mt-9 block text-left" aria-label="Xem hồ sơ">
-            <Avatar text={initials(student.fullName)} size={68} className="relative border-2 !border-white" />
+            <Avatar text={initials(student.fullName)} size={68} className="relative border-2 !border-surface" />
           </button>
           <h2 className="mt-2 text-base font-semibold leading-snug">{student.fullName}</h2>
           <p className="text-xs text-slate-700">
@@ -39,8 +39,8 @@ export default function LeftSidebar({ filter, onFilter, onOpenGuide }: Props) {
         <div className="space-y-2 border-t border-line px-3 py-3">
           <div className="flex items-center justify-between text-xs">
             <span className="text-muted">Điểm tín nhiệm</span>
-            <span className="flex items-center gap-1 font-semibold text-brand">
-              <Star size={13} className="fill-brand" />
+            <span className="flex items-center gap-1 font-semibold text-link">
+              <Star size={13} className="fill-link" />
               {formatScore(score)} / 5.0
             </span>
           </div>
@@ -65,7 +65,7 @@ export default function LeftSidebar({ filter, onFilter, onOpenGuide }: Props) {
               key={key}
               type="button"
               aria-pressed={filter === key}
-              className={clsx(rowClass, filter === key && 'bg-brand-soft font-semibold text-brand')}
+              className={clsx(rowClass, filter === key && 'bg-brand-soft font-semibold text-link')}
               onClick={() => onFilter(filter === key ? 'all' : key)}
             >
               <Icon size={15} />

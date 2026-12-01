@@ -44,6 +44,7 @@ export function createHttpClient(baseUrl: string): ApiClient {
       await request('/auth/logout', {});
       window.sessionStorage.removeItem(TOKEN_KEY);
     },
+    changePassword: (current, next) => request('/auth/password', { current, next }),
     async getSnapshot() {
       if (!token()) return null;
       const result = await request<Snapshot>('/me/snapshot');

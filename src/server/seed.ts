@@ -6,16 +6,23 @@ import type {
   Application,
   BlacklistEntry,
   CellState,
+  Conversation,
   Database,
   DayKey,
   Employer,
   Job,
+  JobCategory,
+  MediaItem,
+  Message,
   NewsItem,
+  Promotion,
   Review,
   StudentData,
   StudentProfile,
   Timetable,
+  Transaction,
 } from '../types';
+import { DEFAULT_SETTINGS } from './settings';
 
 /* Dữ liệu mẫu hư cấu cho mục đích demo (bối cảnh Đà Nẵng / VNUK). */
 
@@ -128,9 +135,129 @@ const employers: Employer[] = [
   },
 ];
 
+const imageJobs: Omit<Job, 'status'>[] = [
+  {
+    id: 'job-highlands',
+    category: 'fnb',
+    imageIds: ['media-highlands'],
+    employerId: 'emp-highlands',
+    title: 'Nhân viên pha chế và phục vụ bán thời gian',
+    wageMin: 25000,
+    wageMax: 27000,
+    shifts: [
+      { label: 'Ca sáng', start: '07:00', end: '11:00' },
+      { label: 'Ca chiều', start: '14:00', end: '18:00' },
+      { label: 'Ca tối', start: '18:00', end: '22:00' },
+    ],
+    address: '120 Bạch Đằng, phường Hải Châu',
+    distanceKm: 0.9,
+    zeroDeposit: true,
+    examFlexible: true,
+    microTask:
+      'Giờ cao điểm, máy tính tiền bị lỗi trong khi một khách mua mang đi đang rất vội. Bạn sẽ nói gì với khách và xử lý theo thứ tự nào?',
+    tags: ['Tin mẫu minh họa', 'Được hướng dẫn pha chế', 'Không nhận ca sau 22:00'],
+    createdAt: ago(2),
+  },
+  {
+    id: 'job-arena',
+    category: 'leisure',
+    imageIds: ['media-arena'],
+    employerId: 'emp-arena',
+    title: 'Nhân viên trực quầy và hỗ trợ khách chơi game',
+    wageMin: 24000,
+    wageMax: 26000,
+    shifts: [
+      { label: 'Ca chiều', start: '14:00', end: '18:00' },
+      { label: 'Ca tối', start: '18:00', end: '22:00' },
+    ],
+    address: '57 Nguyễn Văn Linh, phường Hải Châu',
+    distanceKm: 1.6,
+    zeroDeposit: true,
+    examFlexible: true,
+    microTask:
+      'Hai nhóm khách cùng nhận rằng đã đặt trước một máy PlayStation, cả hai đều đang khó chịu. Bạn kiểm tra và giải quyết thế nào?',
+    tags: ['Biết dùng tay cầm là lợi thế', 'Giờ chơi miễn phí ngoài ca'],
+    createdAt: ago(7),
+  },
+  {
+    id: 'job-sleepbox',
+    category: 'leisure',
+    imageIds: ['media-sleepbox'],
+    employerId: 'emp-nest',
+    title: 'Lễ tân và hỗ trợ buồng ngủ ca ngày',
+    wageMin: 24000,
+    wageMax: 27000,
+    shifts: [
+      { label: 'Ca sáng', start: '07:00', end: '12:00' },
+      { label: 'Ca chiều', start: '13:00', end: '18:00' },
+    ],
+    address: '34 Trần Phú, phường Hải Châu',
+    distanceKm: 1.1,
+    zeroDeposit: true,
+    examFlexible: true,
+    microTask:
+      'Một khách quên mật mã tủ đồ trong khi một khách khác đang phàn nàn tiếng ồn từ buồng bên cạnh. Bạn xử lý việc nào trước và nói gì?',
+    tags: ['Không trực đêm', 'Môi trường yên tĩnh'],
+    createdAt: ago(11),
+  },
+];
+
+const imageEmployers: Employer[] = [
+  {
+    id: 'emp-highlands',
+    name: 'Highlands Coffee - chi nhánh Hải Châu',
+    logoText: 'HC',
+    category: 'F&B - Chuỗi cà phê',
+    managerName: 'Quản lý chi nhánh (demo)',
+    phone: '0900000207',
+    address: '120 Bạch Đằng, phường Hải Châu',
+    distanceKm: 0.9,
+    campusName: CAMPUS,
+    verified: true,
+    commitments: ['Không thu tiền cọc', 'Không giữ giấy tờ gốc', 'Đổi ca khi báo lịch thi trước 5 ngày'],
+    trustScore: 4.5,
+  },
+  {
+    id: 'emp-arena',
+    name: 'Pixel Arena Game Lounge',
+    logoText: 'PA',
+    category: 'Giải trí - Phòng game',
+    managerName: 'Ngô Anh Tuấn',
+    phone: '0900000208',
+    address: '57 Nguyễn Văn Linh, phường Hải Châu',
+    distanceKm: 1.6,
+    campusName: CAMPUS,
+    verified: false,
+    commitments: ['Không thu tiền cọc'],
+    trustScore: 4.0,
+  },
+  {
+    id: 'emp-nest',
+    name: 'Nest Sleepbox Đà Nẵng',
+    logoText: 'NS',
+    category: 'Lưu trú - Sleepbox',
+    managerName: 'Bùi Hải Yến',
+    phone: '0900000209',
+    address: '34 Trần Phú, phường Hải Châu',
+    distanceKm: 1.1,
+    campusName: CAMPUS,
+    verified: true,
+    commitments: ['Không thu tiền cọc', 'Không phạt tiền, không trừ lương'],
+    trustScore: 4.4,
+  },
+];
+
+const seedMedia: MediaItem[] = [
+  { id: 'media-highlands', ownerId: 'emp-highlands', kind: 'store', caption: 'Mặt tiền cửa hàng', src: 'seed:highlands-store.jpg', createdAt: ago(48) },
+  { id: 'media-arena', ownerId: 'emp-arena', kind: 'store', caption: 'Khu máy chơi game', src: 'seed:pixel-arena.jpg', createdAt: ago(48) },
+  { id: 'media-sleepbox', ownerId: 'emp-nest', kind: 'store', caption: 'Dãy buồng ngủ', src: 'seed:nest-sleepbox.jpg', createdAt: ago(48) },
+];
+
 const jobDrafts: Omit<Job, 'status'>[] = [
   {
     id: 'job-barista',
+    category: 'fnb',
+    imageIds: [],
     employerId: 'emp-haven',
     title: 'Nhân viên pha chế và phục vụ (linh hoạt lịch thi)',
     wageMin: 23000,
@@ -150,6 +277,8 @@ const jobDrafts: Omit<Job, 'status'>[] = [
   },
   {
     id: 'job-comtrua',
+    category: 'fnb',
+    imageIds: [],
     employerId: 'emp-nhamoc',
     title: 'Phục vụ quán cơm giờ trưa',
     wageMin: 23000,
@@ -166,6 +295,8 @@ const jobDrafts: Omit<Job, 'status'>[] = [
   },
   {
     id: 'job-sach',
+    category: 'retail',
+    imageIds: [],
     employerId: 'emp-trangmoi',
     title: 'Nhân viên bán hàng và sắp xếp kệ sách',
     wageMin: 24000,
@@ -185,6 +316,8 @@ const jobDrafts: Omit<Job, 'status'>[] = [
   },
   {
     id: 'job-tienloi',
+    category: 'retail',
+    imageIds: [],
     employerId: 'emp-phoxanh',
     title: 'Thu ngân cửa hàng tiện lợi ca tối',
     wageMin: 25000,
@@ -201,6 +334,8 @@ const jobDrafts: Omit<Job, 'status'>[] = [
   },
   {
     id: 'job-phucvutoi',
+    category: 'fnb',
+    imageIds: [],
     employerId: 'emp-haven',
     title: 'Phục vụ bàn ca tối cuối tuần',
     wageMin: 25000,
@@ -217,6 +352,8 @@ const jobDrafts: Omit<Job, 'status'>[] = [
   },
   {
     id: 'job-giasu',
+    category: 'tutoring',
+    imageIds: [],
     employerId: 'emp-saomai',
     title: 'Gia sư Toán cho học sinh lớp 8',
     wageMin: 35000,
@@ -233,6 +370,8 @@ const jobDrafts: Omit<Job, 'status'>[] = [
   },
   {
     id: 'job-phubep',
+    category: 'fnb',
+    imageIds: [],
     employerId: 'emp-nhamoc',
     title: 'Phụ bếp sơ chế buổi sáng',
     wageMin: 23000,
@@ -249,6 +388,8 @@ const jobDrafts: Omit<Job, 'status'>[] = [
   },
   {
     id: 'job-in',
+    category: 'retail',
+    imageIds: [],
     employerId: 'emp-sacmau',
     title: 'Phụ việc photocopy và đóng cuốn tài liệu',
     wageMin: 23000,
@@ -629,6 +770,9 @@ const employerEmails: Record<string, string> = {
   'emp-phoxanh': 'quanly@phoxanh.example',
   'emp-saomai': 'quanly@giasusaomai.example',
   'emp-sacmau': 'quanly@insacmau.example',
+  'emp-highlands': 'tuyendung.haichau@highlands.demo.example',
+  'emp-arena': 'quanly@pixelarena.example',
+  'emp-nest': 'quanly@nestsleepbox.example',
 };
 
 /** Tài khoản hiển thị thành nút đăng nhập nhanh trên trang đăng nhập. */
@@ -636,7 +780,8 @@ export const QUICK_ACCOUNTS = [
   { email: an.email, name: an.fullName, role: 'student', note: 'Có biên bản đang chờ đồng ý' },
   { email: peers[0].email, name: peers[0].fullName, role: 'student', note: 'Có bài nộp đang chờ duyệt' },
   { email: employerEmails['emp-haven'], name: haven.name, role: 'recruiter', note: 'Có ứng viên và lịch thi cần xếp' },
-  { email: employerEmails['emp-nhamoc'], name: 'Quán Cơm Nhà Mộc', role: 'recruiter', note: 'Chưa có bài nộp' },
+  { email: employerEmails['emp-highlands'], name: 'Highlands Coffee (mẫu)', role: 'recruiter', note: 'Có tin đang quảng bá và tin nhắn' },
+  { email: employerEmails['emp-arena'], name: 'Pixel Arena Game Lounge', role: 'recruiter', note: 'Chưa xác minh nên chưa quảng bá được' },
 ] as const;
 
 const account = (profileId: string, email: string, role: Account['role']): Account => ({
@@ -687,6 +832,95 @@ export function createSeedDatabase(): Database {
     a.studentId === an.id ? { ...a, availability: availabilitySnapshot(timetable), exams } : a,
   );
 
+  const highlandsApplication: Application = {
+    id: 'app-linh-highlands',
+    jobId: 'job-highlands',
+    studentId: 'sv-linh',
+    answer:
+      'Em xin lỗi khách vì phải chờ, ghi món ra giấy và báo giá theo bảng, mời khách thanh toán tiền mặt rồi báo quản lý ca để nhập lại sau.',
+    preferredShifts: ['Ca chiều'],
+    status: 'pending',
+    createdAt: ago(1),
+    availability: [{ day: 'mon', ranges: ['13:00 - 18:00'] }, { day: 'wed', ranges: ['13:00 - 18:00'] }],
+    exams: studentData['sv-linh']?.exams ?? [],
+  };
+
+  const conversations: Conversation[] = [
+    {
+      id: 'conv-haven-an',
+      applicationId: 'app-an-barista',
+      studentId: an.id,
+      employerId: haven.id,
+      createdAt: ago(5),
+      lastMessageAt: ago(3),
+      studentReadAt: ago(5),
+      employerReadAt: ago(3),
+    },
+    {
+      id: 'conv-highlands-linh',
+      applicationId: highlandsApplication.id,
+      studentId: 'sv-linh',
+      employerId: 'emp-highlands',
+      createdAt: ago(1),
+      lastMessageAt: ago(0.5),
+      studentReadAt: ago(0.5),
+      employerReadAt: ago(1),
+    },
+  ];
+
+  const say = (id: string, conversationId: string, senderRole: Message['senderRole'], hours: number, body: string): Message => ({
+    id,
+    conversationId,
+    senderRole,
+    body,
+    createdAt: ago(hours),
+    risk: 'safe',
+    riskLabels: [],
+  });
+
+  const messages: Message[] = [
+    say('msg-1', 'conv-haven-an', 'recruiter', 5, 'Chào An, quán đã gửi biên bản thỏa thuận trong mục Thỏa thuận A4. Em đọc kỹ giúp chị nhé.'),
+    say('msg-2', 'conv-haven-an', 'recruiter', 3, 'Nếu đồng ý thì em có thể bắt đầu ca chiều từ tuần sau. Có lịch thi em cứ báo trước.'),
+    say('msg-3', 'conv-highlands-linh', 'recruiter', 1, 'Chào Linh, chi nhánh đã nhận bài của em. Em có đi được ca chiều thứ Hai và thứ Tư không?'),
+    say('msg-4', 'conv-highlands-linh', 'student', 0.5, 'Dạ em đi được cả hai ngày. Em có thi giữa kỳ tuần tới nên xin báo trước ạ.'),
+  ];
+
+  const promotions: Promotion[] = [
+    {
+      id: 'promo-highlands',
+      ownerId: 'emp-highlands',
+      target: { type: 'job', jobId: 'job-highlands' },
+      packageId: 'standard',
+      price: 99000,
+      reachGoal: 1000,
+      reach: 214,
+      startsAt: ago(24),
+      endsAt: new Date(Date.now() + 6 * 86_400_000).toISOString(),
+    },
+    {
+      id: 'promo-vy',
+      ownerId: 'sv-vy',
+      target: { type: 'application', applicationId: 'app-vy' },
+      packageId: 'application',
+      price: 19000,
+      reachGoal: 0,
+      reach: 0,
+      startsAt: ago(20),
+      endsAt: new Date(Date.now() + 29 * 86_400_000).toISOString(),
+    },
+  ];
+
+  const transactions: Transaction[] = promotions.map((p) => ({
+    id: `tx-${p.id}`,
+    ownerId: p.ownerId,
+    kind: 'purchase',
+    amount: p.price,
+    description: p.target.type === 'job' ? 'Gói Tiêu chuẩn: tin pha chế và phục vụ' : 'Ưu tiên bài ứng tuyển',
+    createdAt: p.startsAt,
+  }));
+
+  const interests: Record<string, JobCategory[]> = { [an.id]: ['fnb', 'leisure'], 'sv-linh': ['fnb'] };
+
   const agreement: Agreement = {
     id: 'agr-an-haven',
     applicationId: 'app-an-barista',
@@ -711,10 +945,19 @@ export function createSeedDatabase(): Database {
     createdAt: ago(6),
   };
 
-  const employerList = [haven, ...employers];
+  const employerList = [haven, ...employers, ...imageEmployers];
+  const profileIds = [an.id, ...peerProfiles.map((p) => p.id), ...employerList.map((e) => e.id)];
+  const wallets = Object.fromEntries(profileIds.map((id) => [id, 500000]));
+  promotions.forEach((p) => {
+    wallets[p.ownerId] -= p.price;
+  });
+  const settings = Object.fromEntries(
+    Object.entries(interests).map(([id, jobInterests]) => [`acc-${id}`, { ...DEFAULT_SETTINGS, jobInterests }]),
+  );
 
-  return structuredClone<Database>({
-    version: 4,
+  // Sao chép sâu bằng JSON để chạy được cả trên trình duyệt cũ chưa có structuredClone.
+  const seed: Database = {
+    version: 5,
     accounts: [
       ...[an, ...peerProfiles].map((p) => account(p.id, studentEmails[p.id], 'student')),
       ...employerList.map((e) => account(e.id, employerEmails[e.id], 'recruiter')),
@@ -722,11 +965,20 @@ export function createSeedDatabase(): Database {
     students: [an, ...peerProfiles],
     employers: employerList,
     studentData,
-    jobs: jobDrafts.map((job) => ({ ...job, status: 'open' as const })),
-    applications: seededApplications,
+    jobs: [...imageJobs, ...jobDrafts].map((job) => ({ ...job, status: 'open' as const })),
+    applications: [highlandsApplication, ...seededApplications],
     agreements: [agreement],
     reviews: reviewDrafts.map((r) => ({ ...r, authorId: authorIds[r.authorName] })),
     blacklist,
     news,
-  });
+    settings,
+    media: seedMedia,
+    promotions,
+    wallets,
+    transactions,
+    conversations,
+    messages,
+    impressions: [],
+  };
+  return JSON.parse(JSON.stringify(seed)) as Database;
 }

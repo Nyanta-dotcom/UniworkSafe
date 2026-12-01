@@ -1,5 +1,5 @@
 import { normalizePhone } from '../lib/validation';
-import type { BlacklistEntry } from '../types';
+import type { BlacklistEntry, ScanSensitivity } from '../types';
 
 export type ScanLevel = 'safe' | 'warning' | 'danger';
 export type Span = [number, number];
@@ -220,12 +220,23 @@ function buildSegments(source: string, spans: Span[]): ScanSegment[] {
   return segments;
 }
 
-export function levelOf(score: number): ScanLevel {
-  if (score < 20) return 'safe';
-  return score <= 60 ? 'warning' : 'danger';
+/** Ngưỡng [cảnh báo, nguy hiểm]. Mức nghiêm ngặt báo sớm hơn. */
+export const SCAN_THRESHOLDS: Record<ScanSensitivity, [number, number]> = {
+  standard: [20, 60],
+  strict: [10, 40],
+};
+
+export function levelOf(score: number, sensitivity: ScanSensitivity = 'standard'): ScanLevel {
+  const [warning, danger] = SCAN_THRESHOLDS[sensitivity];
+  if (score < warning) return 'safe';
+  return score <= danger ? 'warning' : 'danger';
 }
 
-export function analyzeText(input: string, blacklist: BlacklistEntry[]): ScanResult {
+export function analyzeText(
+  input: string,
+  blacklist: BlacklistEntry[],
+  sensitivity: ScanSensitivity = 'standard',
+): ScanResult {
   const source = input.normalize('NFC');
   const text = removeDiacritics(source);
 
@@ -262,7 +273,7 @@ export function analyzeText(input: string, blacklist: BlacklistEntry[]): ScanRes
 
   return {
     score,
-    level: levelOf(score),
+    level: levelOf(score, sensitivity),
     matches: matches.sort((a, b) => b.weight - a.weight),
     segments: buildSegments(source, matches.flatMap((m) => m.spans)),
   };

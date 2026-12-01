@@ -1,47 +1,46 @@
-import type { CommandMap, CommandName } from '../api/contract';
+import type { CommandName } from '../api/contract';
 import { MIN_HOURLY_WAGE, availabilitySnapshot, isNightHour, nextCellState } from '../lib/calc';
+import { isCategory } from '../lib/categories';
 import { daysUntil, logoInitials, newId } from '../lib/format';
 import { isEduEmail, isValidEmail, isValidVNPhone, normalizePhone, validateAgreement } from '../lib/validation';
-import type { Account, Database, ErrorCode, Result, Role, StudentData, StudentProfile } from '../types';
-import { createEmptyTimetable, createStudentData } from './seed';
+import {
+  BOTH,
+  RECRUITER,
+  STUDENT,
+  dataOf,
+  done,
+  employerOf,
+  fail,
+  ok,
+  ownApplication,
+  studentOf,
+  LIMITS,
+  tooLong,
+  type Commands,
+} from './core';
+import { MAX_JOB_IMAGES, marketingCommands, ownsAllMedia } from './marketing';
+import { messagingCommands } from './messaging';
+import { createEmptyTimetable } from './seed';
+import { ANONYMOUS_AUTHOR, settingsOf, settingsOfProfile, validateSettings } from './settings';
 
-const ok = <T>(data: T): Result<T> => ({ ok: true, data });
-const fail = <T = undefined>(error: ErrorCode): Result<T> => ({ ok: false, error });
-const done: Result = { ok: true, data: undefined };
+export const COMMANDS: Commands<CommandName> = {
+  ...messagingCommands,
+  ...marketingCommands,
 
-interface Context {
-  db: Database;
-  account: Account;
-}
+  updateSettings: {
+    roles: BOTH,
+    run: (ctx, patch) => {
+      const current = settingsOf(ctx.db, ctx.account);
+      const next = { ...current, ...patch, jobDefaults: { ...current.jobDefaults, ...patch.jobDefaults } };
+      next.jobDefaults.microTask = next.jobDefaults.microTask.trim();
+      const error = validateSettings(next);
+      if (error) return fail(error);
+      ctx.db.settings[ctx.account.id] = next;
+      if (ctx.account.role === 'student') studentOf(ctx).weeklyLimit = next.weeklyLimit;
+      return ok(next);
+    },
+  },
 
-type Handler<N extends CommandName> = (ctx: Context, input: CommandMap[N]['input']) => Result<CommandMap[N]['output']>;
-
-interface Command<N extends CommandName> {
-  /** Vai trò được phép gọi lệnh. */
-  roles: Role[];
-  run: Handler<N>;
-}
-
-const STUDENT: Role[] = ['student'];
-const RECRUITER: Role[] = ['recruiter'];
-const BOTH: Role[] = ['student', 'recruiter'];
-
-const studentOf = ({ db, account }: Context): StudentProfile => db.students.find((s) => s.id === account.profileId)!;
-const employerOf = ({ db, account }: Context) => db.employers.find((e) => e.id === account.profileId)!;
-
-function dataOf({ db, account }: Context): StudentData {
-  db.studentData[account.profileId] ??= createStudentData();
-  return db.studentData[account.profileId];
-}
-
-/** Bài nộp thuộc một tin của chính cơ sở đang đăng nhập. */
-function ownApplication(ctx: Context, applicationId: string) {
-  const application = ctx.db.applications.find((a) => a.id === applicationId);
-  const job = application && ctx.db.jobs.find((j) => j.id === application.jobId);
-  return application && job?.employerId === ctx.account.profileId ? application : undefined;
-}
-
-export const COMMANDS: { [N in CommandName]: Command<N> } = {
   completeOnboarding: {
     roles: BOTH,
     run: ({ account }) => {
@@ -54,6 +53,17 @@ export const COMMANDS: { [N in CommandName]: Command<N> } = {
     roles: RECRUITER,
     run: (ctx, draft) => {
       if (!draft.title.trim()) return fail('TITLE_REQUIRED');
+      if (
+        tooLong([
+          [draft.title, LIMITS.short],
+          [draft.address, LIMITS.address],
+          [draft.microTask, LIMITS.text],
+          ...draft.shifts.map((s): [string, number] => [s.label, 40]),
+        ]) ||
+        draft.shifts.length > 5
+      ) {
+        return fail('TEXT_TOO_LONG');
+      }
       if (!(draft.wageMin > 0) || draft.wageMin > draft.wageMax) return fail('INVALID_WAGE');
       if (draft.wageMin < MIN_HOURLY_WAGE) return fail('BELOW_MIN_WAGE');
       if (!draft.address.trim()) return fail('ADDRESS_REQUIRED');
@@ -63,6 +73,9 @@ export const COMMANDS: { [N in CommandName]: Command<N> } = {
       if (draft.shifts.some((s) => s.end <= s.start)) return fail('INVALID_SHIFT');
       if (draft.shifts.some((s) => s.end > '22:00')) return fail('SHIFT_AFTER_22');
       if (!draft.microTask.trim()) return fail('MICROTASK_REQUIRED');
+      if (!isCategory(draft.category)) return fail('CATEGORY_REQUIRED');
+      if (draft.imageIds.length > MAX_JOB_IMAGES) return fail('MEDIA_LIMIT');
+      if (!ownsAllMedia(ctx.db, ctx.account.profileId, draft.imageIds)) return fail('MEDIA_NOT_FOUND');
       const job = {
         ...draft,
         title: draft.title.trim(),
@@ -101,6 +114,7 @@ export const COMMANDS: { [N in CommandName]: Command<N> } = {
         return fail('ALREADY_APPLIED');
       }
       if (answer.trim().length < 30) return fail('ANSWER_TOO_SHORT');
+      if (tooLong([[answer, LIMITS.long]])) return fail('TEXT_TOO_LONG');
       const shifts = preferredShifts.filter((label) => job.shifts.some((s) => s.label === label));
       if (shifts.length === 0) return fail('NO_SHIFT');
       const data = dataOf(ctx);
@@ -147,6 +161,8 @@ export const COMMANDS: { [N in CommandName]: Command<N> } = {
       if (!student) return fail('APPLICATION_NOT_FOUND');
       const existing = ctx.db.agreements.find((a) => a.applicationId === application.id);
       if (existing?.acceptedAt) return fail('AGREEMENT_LOCKED');
+      // Sinh viên chọn chỉ lộ liên hệ sau khi đồng ý: để trống, điền khi họ đồng ý.
+      const hideContact = settingsOfProfile(ctx.db, student.id).contactReveal === 'accepted';
 
       // Danh tính hai bên lấy từ hồ sơ trên máy chủ, không nhận từ biểu mẫu.
       const agreement = {
@@ -156,14 +172,24 @@ export const COMMANDS: { [N in CommandName]: Command<N> } = {
         employerPhone: employer.phone,
         employerAddress: employer.address,
         studentName: student.fullName,
-        studentId: student.studentId,
+        studentId: hideContact ? '' : student.studentId,
         studentUniversity: student.university,
-        studentPhone: student.phone,
+        studentPhone: hideContact ? '' : student.phone,
         id: existing?.id ?? newId('agr'),
         employerId: employer.id,
         studentProfileId: student.id,
         createdAt: new Date().toISOString(),
       };
+      if (
+        tooLong([
+          [draft.position, LIMITS.short],
+          [draft.workplace, LIMITS.address],
+          [draft.shiftText, LIMITS.address],
+          [draft.place, LIMITS.name],
+        ])
+      ) {
+        return fail('TEXT_TOO_LONG');
+      }
       const error = validateAgreement(agreement);
       if (error) return fail(error);
       ctx.db.agreements = [agreement, ...ctx.db.agreements.filter((a) => a.id !== agreement.id)];
@@ -177,7 +203,11 @@ export const COMMANDS: { [N in CommandName]: Command<N> } = {
     run: ({ db, account }, { id }) => {
       const agreement = db.agreements.find((a) => a.id === id && a.studentProfileId === account.profileId);
       if (!agreement) return fail('AGREEMENT_NOT_FOUND');
-      agreement.acceptedAt ??= new Date().toISOString();
+      if (!agreement.acceptedAt) {
+        const student = db.students.find((s) => s.id === account.profileId);
+        agreement.acceptedAt = new Date().toISOString();
+        if (student) Object.assign(agreement, { studentId: student.studentId, studentPhone: student.phone });
+      }
       return done;
     },
   },
@@ -233,6 +263,7 @@ export const COMMANDS: { [N in CommandName]: Command<N> } = {
   addExam: {
     roles: STUDENT,
     run: (ctx, { subject, date }) => {
+      if (tooLong([[subject, LIMITS.short]])) return fail('TEXT_TOO_LONG');
       if (!subject.trim() || !/^\d{4}-\d{2}-\d{2}$/.test(date) || daysUntil(date) < 0) return fail('EXAM_INVALID');
       const data = dataOf(ctx);
       const exam = { id: newId('exam'), subject: subject.trim(), date };
@@ -261,14 +292,20 @@ export const COMMANDS: { [N in CommandName]: Command<N> } = {
 
   reportBlacklist: {
     roles: STUDENT,
-    run: ({ db }, { kind, value, reason }) => {
+    run: ({ db, account }, { kind, value, reason }) => {
       const cleanValue = value.trim();
       if (!cleanValue || !reason.trim()) return fail('VALUE_REQUIRED');
+      if (tooLong([[cleanValue, LIMITS.address], [reason, LIMITS.text]])) return fail('TEXT_TOO_LONG');
       if (kind === 'phone' && !isValidVNPhone(cleanValue)) return fail('INVALID_PHONE');
       const key = (v: string) => (kind === 'phone' ? normalizePhone(v).replace(/^\+84/, '0') : v.trim().toLowerCase());
       const existing = db.blacklist.find((e) => e.kind === kind && key(e.value) === key(cleanValue));
       if (existing) {
-        existing.reports += 1;
+        // Mỗi sinh viên chỉ cộng một lượt báo cáo cho một mục.
+        existing.reporterIds ??= [];
+        if (!existing.reporterIds.includes(account.profileId)) {
+          existing.reporterIds.push(account.profileId);
+          existing.reports += 1;
+        }
         return ok(existing);
       }
       const entry = {
@@ -278,6 +315,7 @@ export const COMMANDS: { [N in CommandName]: Command<N> } = {
         reason: reason.trim(),
         reports: 1,
         createdAt: new Date().toISOString(),
+        reporterIds: [account.profileId],
       };
       db.blacklist.unshift(entry);
       return ok(entry);
@@ -313,12 +351,17 @@ export const COMMANDS: { [N in CommandName]: Command<N> } = {
       const scores = Object.values(draft.ratings);
       if (scores.length < 3 || scores.some((s) => s < 1 || s > 5)) return fail('RATING_REQUIRED');
       if (draft.comment.trim().length < 10) return fail('COMMENT_TOO_SHORT');
+      if (tooLong([[draft.comment, LIMITS.long]])) return fail('TEXT_TOO_LONG');
       const review = {
         ...draft,
         comment: draft.comment.trim(),
         id: newId('rv'),
         authorId: account.profileId,
-        authorName: fromStudent ? studentOf(ctx).fullName : employerOf(ctx).name,
+        authorName: fromStudent
+          ? settingsOf(db, account).reviewAnonymous
+            ? ANONYMOUS_AUTHOR
+            : studentOf(ctx).fullName
+          : employerOf(ctx).name,
         authorVerifiedEdu: fromStudent,
         createdAt: new Date().toISOString(),
       };
@@ -342,6 +385,18 @@ export const COMMANDS: { [N in CommandName]: Command<N> } = {
         bio: patch.bio.trim(),
       };
       if (!next.fullName) return fail('NAME_REQUIRED');
+      if (
+        tooLong([
+          [next.fullName, LIMITS.name],
+          [next.studentId, 20],
+          [next.university, LIMITS.short],
+          [next.major, LIMITS.short],
+          [next.email, LIMITS.short],
+          [next.bio, LIMITS.long],
+        ])
+      ) {
+        return fail('TEXT_TOO_LONG');
+      }
       if (!isValidVNPhone(next.phone)) return fail('INVALID_PHONE');
       if (!isValidEmail(next.email)) return fail('INVALID_EMAIL');
       Object.assign(student, next);
@@ -364,6 +419,18 @@ export const COMMANDS: { [N in CommandName]: Command<N> } = {
         commitments: patch.commitments,
       };
       if (!next.name || !next.managerName) return fail('NAME_REQUIRED');
+      if (
+        tooLong([
+          [next.name, LIMITS.short],
+          [next.category, LIMITS.name],
+          [next.managerName, LIMITS.name],
+          [next.address, LIMITS.address],
+          ...next.commitments.map((c): [string, number] => [c, LIMITS.short]),
+        ]) ||
+        next.commitments.length > 10
+      ) {
+        return fail('TEXT_TOO_LONG');
+      }
       if (!isValidVNPhone(next.phone)) return fail('INVALID_PHONE');
       if (!next.address) return fail('ADDRESS_REQUIRED');
       const oldAddress = employer.address;

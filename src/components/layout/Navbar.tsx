@@ -1,9 +1,10 @@
 import clsx from 'clsx';
-import { ChevronDown, LogOut, Menu, Search, UserRound } from 'lucide-react';
+import { ChevronDown, LogOut, Menu, Search, Settings, UserRound } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useApp, useSession } from '../../context/AppContext';
 import { ROLE_LABEL, homeTab } from '../../lib/access';
 import { initials } from '../../lib/format';
+import { totalUnread } from '../../lib/messages';
 import Avatar from '../ui/Avatar';
 import { tabsFor } from './tabs';
 
@@ -13,6 +14,7 @@ export default function Navbar({ onOpenDrawer }: { onOpenDrawer: () => void }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const tabs = tabsFor(session.role);
+  const unread = totalUnread(session.conversations, session.messages, session.role);
   const isStudent = session.role === 'student';
   const displayName = session.role === 'student' ? session.me.fullName : session.me.managerName;
 
@@ -53,14 +55,22 @@ export default function Navbar({ onOpenDrawer }: { onOpenDrawer: () => void }) {
             active ? 'border-slate-900 font-medium text-slate-900' : 'border-transparent text-muted hover:text-slate-900',
           )}
         >
-          <Icon size={20} strokeWidth={active ? 2.2 : 1.6} />
+          <span className="relative">
+            <Icon size={20} strokeWidth={active ? 2.2 : 1.6} />
+            {key === 'messages' && unread > 0 && (
+              <span className="absolute -right-2.5 -top-1.5 min-w-4 rounded-full bg-red-600 px-1 text-[10px] font-semibold leading-4 text-white">
+                {unread}
+                <span className="sr-only"> tin nhắn chưa đọc</span>
+              </span>
+            )}
+          </span>
           {label}
         </button>
       );
     });
 
   return (
-    <header className="no-print sticky top-0 z-30 border-b border-line bg-white">
+    <header className="no-print sticky top-0 z-30 border-b border-line bg-surface">
       <div className="mx-auto flex h-14 max-w-[1128px] items-center gap-2 px-4">
         <button type="button" data-tour="menu" className="btn-ghost shrink-0" onClick={onOpenDrawer} aria-label="Mở menu">
           <Menu size={20} />
@@ -73,7 +83,7 @@ export default function Navbar({ onOpenDrawer }: { onOpenDrawer: () => void }) {
         >
           UW
         </button>
-        <div className="relative min-w-0 flex-1 lg:w-40 lg:flex-none xl:w-56">
+        <div className="relative min-w-0 flex-1 lg:w-32 lg:flex-none xl:w-44">
           <Search size={16} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-600" />
           <input
             type="search"
@@ -124,6 +134,16 @@ export default function Navbar({ onOpenDrawer }: { onOpenDrawer: () => void }) {
                 }}
               >
                 <UserRound size={16} /> Xem hồ sơ
+              </button>
+              <button
+                type="button"
+                className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-slate-100"
+                onClick={() => {
+                  setMenuOpen(false);
+                  navigate('settings');
+                }}
+              >
+                <Settings size={16} /> Cài đặt
               </button>
               <button
                 type="button"

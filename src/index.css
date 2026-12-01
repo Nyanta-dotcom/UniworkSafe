@@ -3,6 +3,83 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --c-surface: 255 255 255;
+    --c-page: 244 242 238;
+    --c-line: 224 224 224;
+    --c-muted: 102 102 102;
+    --c-field: 237 243 248;
+    --c-link: 10 102 194;
+    --c-brand-soft: 234 243 252;
+    --c-slate-50: 248 250 252;
+    --c-slate-100: 241 245 249;
+    --c-slate-200: 226 232 240;
+    --c-slate-300: 203 213 225;
+    --c-slate-400: 148 163 184;
+    --c-slate-500: 100 116 139;
+    --c-slate-600: 71 85 105;
+    --c-slate-700: 51 65 85;
+    --c-slate-800: 30 41 59;
+    --c-slate-900: 15 23 42;
+    --c-emerald-50: 236 253 245;
+    --c-emerald-200: 167 243 208;
+    --c-emerald-600: 5 150 105;
+    --c-emerald-700: 4 120 87;
+    --c-emerald-800: 6 95 70;
+    --c-amber-50: 255 251 235;
+    --c-amber-200: 253 230 138;
+    --c-amber-500: 245 158 11;
+    --c-amber-700: 180 83 9;
+    --c-amber-800: 146 64 14;
+    --c-amber-900: 120 53 15;
+    --c-red-50: 254 242 242;
+    --c-red-100: 254 226 226;
+    --c-red-200: 254 202 202;
+    --c-red-300: 252 165 165;
+    --c-red-600: 220 38 38;
+    --c-red-700: 185 28 28;
+    --c-red-800: 153 27 27;
+  }
+  /* Chỉ áp dụng trên màn hình: bản in luôn dùng màu sáng. */
+  @media screen {
+    html.dark {
+      --c-surface: 27 31 35;
+      --c-page: 15 18 20;
+      --c-line: 52 58 64;
+      --c-muted: 166 173 181;
+      --c-field: 42 49 57;
+      --c-link: 113 183 251;
+      --c-brand-soft: 21 50 78;
+      --c-slate-50: 35 40 46;
+      --c-slate-100: 42 48 55;
+      --c-slate-200: 56 64 74;
+      --c-slate-300: 74 83 94;
+      --c-slate-400: 110 120 132;
+      --c-slate-500: 143 153 164;
+      --c-slate-600: 179 187 196;
+      --c-slate-700: 205 211 218;
+      --c-slate-800: 226 230 234;
+      --c-slate-900: 241 243 245;
+      --c-emerald-50: 15 42 32;
+      --c-emerald-200: 31 90 67;
+      --c-emerald-600: 43 181 131;
+      --c-emerald-700: 110 231 183;
+      --c-emerald-800: 167 243 208;
+      --c-amber-50: 45 36 16;
+      --c-amber-200: 107 83 26;
+      --c-amber-500: 245 158 11;
+      --c-amber-700: 251 191 36;
+      --c-amber-800: 252 211 77;
+      --c-amber-900: 253 230 138;
+      --c-red-50: 47 23 25;
+      --c-red-100: 69 32 31;
+      --c-red-200: 110 44 44;
+      --c-red-300: 143 56 56;
+      --c-red-600: 239 68 68;
+      --c-red-700: 252 165 165;
+      --c-red-800: 254 202 202;
+    }
+  }
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -18,7 +95,7 @@
 
 @layer components {
   .card {
-    @apply rounded-lg border border-line bg-white;
+    @apply rounded-lg border border-line bg-surface;
   }
   .btn {
     @apply inline-flex items-center justify-center gap-1.5 rounded-full border border-transparent px-4 py-1.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
@@ -27,22 +104,22 @@
     @apply btn bg-brand text-white hover:bg-brand-dark disabled:hover:bg-brand;
   }
   .btn-outline {
-    @apply btn border-brand bg-white text-brand hover:bg-brand-soft hover:text-brand-dark;
+    @apply btn border-brand bg-surface text-link hover:bg-brand-soft hover:text-link;
   }
   .btn-neutral {
-    @apply btn border-slate-400 bg-white text-slate-600 hover:border-slate-900 hover:text-slate-900;
+    @apply btn border-slate-400 bg-surface text-slate-600 hover:border-slate-900 hover:text-slate-900;
   }
   .btn-ghost {
     @apply inline-flex items-center gap-1.5 rounded px-2 py-1.5 text-sm font-semibold text-muted hover:bg-slate-100 hover:text-slate-900;
   }
   .input {
-    @apply w-full rounded border border-slate-400 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand;
+    @apply w-full rounded border border-slate-400 bg-surface px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand;
   }
   .label {
     @apply mb-1 block text-xs font-medium text-muted;
   }
   .pill {
-    @apply rounded-full border border-slate-300 bg-white px-3 py-1 text-[13px] font-semibold text-muted hover:border-slate-500;
+    @apply rounded-full border border-slate-300 bg-surface px-3 py-1 text-[13px] font-semibold text-muted hover:border-slate-500;
   }
   .pill-active {
     @apply border-brand bg-brand text-white hover:border-brand;
@@ -51,7 +128,7 @@
     @apply inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-xs font-medium;
   }
   .chip-neutral {
-    @apply chip border-line bg-white text-muted;
+    @apply chip border-line bg-surface text-muted;
   }
   .chip-safe {
     @apply chip border-emerald-200 bg-emerald-50 text-emerald-700;
@@ -75,6 +152,15 @@
   to {
     transform: translateX(0);
   }
+}
+
+/* Người dùng bật "Giảm chuyển động" trong Cài đặt. */
+html.reduce-motion *,
+html.reduce-motion *::before,
+html.reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

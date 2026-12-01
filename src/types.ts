@@ -8,7 +8,9 @@ export type TabKey =
   | 'agreement'
   | 'schedule'
   | 'reputation'
-  | 'profile';
+  | 'messages'
+  | 'profile'
+  | 'settings';
 export type DayKey = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun';
 export type CellState = 'empty' | 'study' | 'available';
 export type Timetable = Record<DayKey, CellState[]>;
@@ -76,9 +78,84 @@ export interface Job {
   tags: string[];
   createdAt: string;
   status: JobStatus;
+  category: JobCategory;
+  /** Tối đa 3 ảnh trong thư viện của cơ sở. */
+  imageIds: string[];
 }
 
 export type JobStatus = 'open' | 'closed';
+/** Tệp việc làm, dùng để lọc tin theo mối quan tâm. */
+export type JobCategory = 'fnb' | 'retail' | 'leisure' | 'office' | 'tutoring';
+
+export type MediaKind = 'poster' | 'store';
+
+export interface MediaItem {
+  id: string;
+  ownerId: string;
+  kind: MediaKind;
+  caption: string;
+  /** "seed:<tên file>", "idb:<khóa>" hoặc URL https khi chuyển lên cloud. */
+  src: string;
+  createdAt: string;
+}
+
+export interface MediaDraft {
+  kind: MediaKind;
+  caption: string;
+  src: string;
+}
+
+export type PackageId = 'basic' | 'standard' | 'premium';
+
+export type PromotionTarget = { type: 'job'; jobId: string } | { type: 'application'; applicationId: string };
+
+export interface Promotion {
+  id: string;
+  /** Hồ sơ trả tiền (sinh viên hoặc cơ sở). */
+  ownerId: string;
+  target: PromotionTarget;
+  packageId: PackageId | 'application';
+  price: number;
+  /** 0 = không đếm lượt (bài ứng tuyển ưu tiên). */
+  reachGoal: number;
+  reach: number;
+  startsAt: string;
+  endsAt: string;
+}
+
+export interface Transaction {
+  id: string;
+  ownerId: string;
+  kind: 'topup' | 'purchase';
+  amount: number;
+  description: string;
+  createdAt: string;
+}
+
+export type MessageRisk = 'safe' | 'warning' | 'danger';
+
+export interface Conversation {
+  id: string;
+  applicationId: string;
+  studentId: string;
+  employerId: string;
+  createdAt: string;
+  lastMessageAt: string;
+  studentReadAt?: string;
+  employerReadAt?: string;
+  blockedBy?: Role;
+  reportedBy?: Role;
+}
+
+export interface Message {
+  id: string;
+  conversationId: string;
+  senderRole: Role;
+  body: string;
+  createdAt: string;
+  risk: MessageRisk;
+  riskLabels: string[];
+}
 export type JobDraft = Omit<Job, 'id' | 'employerId' | 'createdAt' | 'tags' | 'status'>;
 export type JobFilter = 'all' | 'near' | 'exam' | 'nodeposit' | 'saved' | 'applied';
 
@@ -184,6 +261,8 @@ export interface BlacklistEntry {
   reason: string;
   reports: number;
   createdAt: string;
+  /** Chỉ lưu ở máy chủ để mỗi sinh viên báo cáo một lần; không gửi xuống giao diện. */
+  reporterIds?: string[];
 }
 
 export interface BlacklistDraft {
@@ -204,6 +283,42 @@ export interface CalculatorInput {
   wage: number;
   hoursPerWeek: number;
   tuitionPerCredit: number;
+}
+
+export type ThemeMode = 'system' | 'light' | 'dark';
+export type ContactReveal = 'approved' | 'accepted';
+export type ScanSensitivity = 'standard' | 'strict';
+
+export interface JobDefaults {
+  wageMin: number;
+  wageMax: number;
+  zeroDeposit: boolean;
+  examFlexible: boolean;
+  microTask: string;
+}
+
+/** Cài đặt theo tài khoản. Trường riêng của vai trò kia được giữ mặc định và bỏ qua. */
+export interface UserSettings {
+  theme: ThemeMode;
+  reduceMotion: boolean;
+  /** 0 = không tự đăng xuất. */
+  autoLogoutMinutes: number;
+  /* Sinh viên */
+  weeklyLimit: number;
+  shareScheduleByDefault: boolean;
+  contactReveal: ContactReveal;
+  reviewAnonymous: boolean;
+  scamSensitivity: ScanSensitivity;
+  remindAgreements: boolean;
+  /** 0 = tắt nhắc lịch thi. */
+  examReminderDays: number;
+  /* Nhà tuyển dụng */
+  examLookaheadDays: number;
+  jobDefaults: JobDefaults;
+  /* Sinh viên: rỗng = quan tâm mọi tệp việc */
+  jobInterests: JobCategory[];
+  /* Chung */
+  notifyMessages: boolean;
 }
 
 export interface StudentData {
@@ -228,7 +343,7 @@ export interface Account {
 
 /** Toàn bộ dữ liệu phía "máy chủ". Giao diện không đọc trực tiếp kiểu này. */
 export interface Database {
-  version: 4;
+  version: 5;
   accounts: Account[];
   students: StudentProfile[];
   employers: Employer[];
@@ -239,6 +354,17 @@ export interface Database {
   reviews: Review[];
   blacklist: BlacklistEntry[];
   news: NewsItem[];
+  /** Theo accountId. */
+  settings: Record<string, UserSettings>;
+  media: MediaItem[];
+  promotions: Promotion[];
+  /** Số dư ví demo theo hồ sơ. */
+  wallets: Record<string, number>;
+  transactions: Transaction[];
+  conversations: Conversation[];
+  messages: Message[];
+  /** Khóa "promotionId:studentId:ngày" để không đếm trùng lượt tiếp cận. */
+  impressions: string[];
 }
 
 /** Phần dữ liệu một tài khoản được phép thấy. */
@@ -246,6 +372,7 @@ interface SnapshotBase {
   accountId: string;
   email: string;
   onboarded: boolean;
+  settings: UserSettings;
   jobs: Job[];
   employers: Employer[];
   students: StudentCard[];
@@ -254,17 +381,28 @@ interface SnapshotBase {
   reviews: Review[];
   blacklist: BlacklistEntry[];
   news: NewsItem[];
+  media: MediaItem[];
+  walletBalance: number;
+  transactions: Transaction[];
+  /** Chỉ các gói do chính tài khoản mua và còn liên quan. */
+  promotions: Promotion[];
+  conversations: Conversation[];
+  messages: Message[];
 }
 
 export interface StudentSnapshot extends SnapshotBase {
   role: 'student';
   me: StudentProfile;
   data: StudentData;
+  /** Tin đang được tài trợ; sinh viên không thấy số tiền hay lượt tiếp cận. */
+  sponsored: { jobId: string; tier: PackageId }[];
 }
 
 export interface RecruiterSnapshot extends SnapshotBase {
   role: 'recruiter';
   me: Employer;
+  /** Bài ứng tuyển được sinh viên trả phí ưu tiên. */
+  boostedApplicationIds: string[];
 }
 
 export type Snapshot = StudentSnapshot | RecruiterSnapshot;
@@ -296,7 +434,8 @@ export type RegisterDraft =
 export type Intent =
   | { type: 'scan'; text: string }
   | { type: 'agreement'; applicationId: string }
-  | { type: 'postJob' };
+  | { type: 'postJob' }
+  | { type: 'conversation'; applicationId: string };
 
 export type ErrorCode =
   | 'ANSWER_TOO_SHORT'
@@ -320,6 +459,23 @@ export type ErrorCode =
   | 'AGREEMENT_NOT_FOUND'
   | 'AGREEMENT_LOCKED'
   | 'NETWORK_ERROR'
+  | 'WRONG_PASSWORD'
+  | 'SAME_PASSWORD'
+  | 'INVALID_SETTING'
+  | 'INSUFFICIENT_BALANCE'
+  | 'PROMOTION_NOT_ALLOWED'
+  | 'ALREADY_PROMOTED'
+  | 'INVALID_AMOUNT'
+  | 'MEDIA_LIMIT'
+  | 'MEDIA_NOT_FOUND'
+  | 'INVALID_IMAGE'
+  | 'CONVERSATION_NOT_FOUND'
+  | 'CONVERSATION_BLOCKED'
+  | 'MESSAGE_INVALID'
+  | 'CATEGORY_REQUIRED'
+  | 'TEXT_TOO_LONG'
+  | 'TOO_MANY_ATTEMPTS'
+  | 'STORAGE_FULL'
   | 'INVALID_SHIFT'
   | 'SHIFT_AFTER_22'
   | 'MICROTASK_REQUIRED'

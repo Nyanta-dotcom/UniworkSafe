@@ -3,6 +3,7 @@ import RecruiterAgreements from './components/agreement/RecruiterAgreements';
 import StudentAgreements from './components/agreement/StudentAgreements';
 import LoginPage from './components/auth/LoginPage';
 import JobBoard from './components/jobs/JobBoard';
+import MessagesPage from './components/messages/MessagesPage';
 import GuideReaderModal from './components/layout/GuideReaderModal';
 import Navbar from './components/layout/Navbar';
 import NavigationDrawer from './components/layout/NavigationDrawer';
@@ -16,6 +17,7 @@ import MyJobs from './components/recruiter/MyJobs';
 import ReputationHub from './components/reputation/ReputationHub';
 import ScamScanner from './components/scam/ScamScanner';
 import ScheduleBalancer from './components/schedule/ScheduleBalancer';
+import SettingsPage from './components/settings/SettingsPage';
 import { useApp } from './context/AppContext';
 import type { Guide } from './data/guides';
 
@@ -45,8 +47,10 @@ function Workspace() {
             {activeTab === 'agreement' && <RecruiterAgreements />}
           </>
         )}
+        {activeTab === 'messages' && <MessagesPage />}
         {activeTab === 'reputation' && <ReputationHub />}
         {activeTab === 'profile' && <ProfilePage />}
+        {activeTab === 'settings' && <SettingsPage />}
       </main>
 
       {drawerOpen && <NavigationDrawer onClose={() => setDrawerOpen(false)} onOpenGuide={setGuide} />}

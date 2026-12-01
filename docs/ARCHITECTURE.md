@@ -17,6 +17,8 @@ Nguyên tắc:
 - Mọi thay đổi đi qua `execute(lệnh, dữ liệu)`; backend kiểm đăng nhập, vai trò, quyền sở hữu và dữ liệu.
 - Danh tính (ai đăng tin, ai ký, ai đánh giá) lấy từ phiên đăng nhập, không nhận từ biểu mẫu.
 
+> Rà soát bảo mật và tương thích: `docs/SECURITY.md`.
+
 > **Giới hạn:** bản giả lập không phải bảo mật thật. Người mở DevTools vẫn đọc và sửa được localStorage. Phân quyền ở đây để demo đúng nghiệp vụ và làm khuôn cho máy chủ.
 
 ## 2. Phân quyền
@@ -50,6 +52,16 @@ src/
 3. Thao tác → `run(lệnh)` → backend ghi `localStorage` → tải lại snapshot. Lịch, checklist, máy tính cập nhật hiển thị trước.
 4. Thẻ khác nhận sự kiện `storage` và tự tải lại: demo hai vai trò song song trên một máy.
 5. Tuyển dụng: nộp bài → duyệt → gửi biên bản (bài chuyển "mời ký") → sinh viên đồng ý → biên bản bị khóa.
+
+## Ảnh
+- `src/media/`: `MediaStore` (nội dung tệp). Bản demo lưu IndexedDB `uws-media`, khóa `<chủ sở hữu>/<mã>`; bản cloud là `httpMediaStore`.
+- Ảnh đi kèm dự án ở `public/seed-media/`, tham chiếu bằng `seed:<tên file>`.
+- Ảnh tải lên chỉ tồn tại trên trình duyệt đó.
+
+## Cài đặt và giao diện
+- `server/settings.ts`: giá trị mặc định, danh sách lựa chọn, kiểm hợp lệ. Cài đặt đi kèm `Snapshot.settings`.
+- Cài đặt có ảnh hưởng quyền riêng tư (`contactReveal`, `reviewAnonymous`) được áp dụng ở backend (`snapshot.ts`, `commands.ts`), không chỉ ở giao diện.
+- Màu là biến CSS trong `index.css`; `lib/appearance.ts` gắn class `dark`, `reduce-motion`. Biến tối chỉ áp dụng cho màn hình nên bản in luôn sáng.
 
 ## 5. Tech stack
 Vite 5, React 18, TypeScript 5 (strict), Tailwind CSS 3.4, lucide-react, clsx. Node v26.13.0 (tương thích 20.11). Không thêm router hay thư viện state.

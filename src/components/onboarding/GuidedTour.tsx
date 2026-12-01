@@ -20,7 +20,7 @@ const MENU_STEP: Step = {
 const ACCOUNT_STEP: Step = {
   target: 'account',
   title: 'Tài khoản của bạn',
-  text: 'Xem hồ sơ hoặc đăng xuất. Muốn dùng phía còn lại, hãy đăng nhập tài khoản tương ứng.',
+  text: 'Xem hồ sơ, mở Cài đặt (giao diện, riêng tư, nhắc nhở) hoặc đăng xuất.',
 };
 
 const STEPS: Record<Role, Step[]> = {
@@ -28,6 +28,7 @@ const STEPS: Record<Role, Step[]> = {
     { target: 'tab-jobs', tab: 'jobs', title: 'Tìm việc và làm bài tình huống', text: 'Chọn một tin, trả lời tình huống trong khoảng một phút. Bạn không cần gửi CV.' },
     { target: 'tab-scam', tab: 'scam', title: 'Kiểm tra tin trước khi liên hệ', text: 'Dán nội dung, số điện thoại hoặc đường dẫn để xem mức rủi ro và cụm từ đáng ngờ.' },
     { target: 'tab-agreement', tab: 'agreement', title: 'Biên bản của bạn', text: 'Biên bản cơ sở gửi nằm ở đây. Đọc kỹ rồi mới bấm đồng ý, sau đó in để ký.' },
+    { target: 'tab-messages', tab: 'messages', title: 'Nhắn tin sau khi ứng tuyển', text: 'Chỉ cơ sở bạn đã nộp bài mới nhắn được. Tin đòi cọc hay giấy tờ sẽ bị cảnh báo.' },
     { target: 'tab-schedule', tab: 'schedule', title: 'Giữ giờ làm trong mức an toàn', text: 'Đánh dấu giờ học, giờ rảnh và lịch thi. Lịch này được gửi kèm bài ứng tuyển.' },
     { target: 'tab-reputation', tab: 'reputation', title: 'Xem và gửi đánh giá', text: 'Đọc đánh giá về cơ sở trước khi nhận việc và xem cơ sở nhận xét về bạn.' },
     ACCOUNT_STEP,
@@ -37,6 +38,7 @@ const STEPS: Record<Role, Step[]> = {
     { target: 'tab-dashboard', tab: 'dashboard', title: 'Tổng quan', text: 'Việc cần làm hôm nay: bài chờ duyệt, biên bản chờ đồng ý và lịch thi sắp tới của sinh viên.' },
     { target: 'tab-myjobs', tab: 'myjobs', title: 'Đăng và đóng tin', text: 'Đặt một câu hỏi tình huống cho mỗi tin. Đóng tin khi đã đủ người.' },
     { target: 'tab-applicants', tab: 'applicants', title: 'Duyệt ứng viên', text: 'Xem câu trả lời, lịch rảnh, lịch thi rồi duyệt ca, từ chối hoặc mời ký.' },
+    { target: 'tab-messages', tab: 'messages', title: 'Nhắn tin với ứng viên', text: 'Hẹn giờ phỏng vấn và trao đổi ca làm với sinh viên đã nộp bài.' },
     { target: 'tab-agreement', tab: 'agreement', title: 'Gửi biên bản', text: 'Soạn từ bài ứng tuyển và gửi cho sinh viên xác nhận.' },
     { target: 'tab-reputation', tab: 'reputation', title: 'Uy tín hai chiều', text: 'Xem đánh giá về cơ sở và đánh giá sinh viên đã làm việc với bạn.' },
     ACCOUNT_STEP,
@@ -114,7 +116,7 @@ export default function GuidedTour() {
           style={{ ...box, boxShadow: '0 0 0 9999px rgba(15, 23, 42, 0.5)' }}
         />
       ) : (
-        <div aria-hidden="true" className="fixed inset-0 bg-slate-900/50" />
+        <div aria-hidden="true" className="fixed inset-0 bg-black/50" />
       )}
 
       <div className="card fixed p-4" style={cardStyle}>

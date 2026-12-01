@@ -1,4 +1,4 @@
-import { Check, FileSignature, Inbox, X } from 'lucide-react';
+import { Check, FileSignature, Inbox, MessageSquare, X } from 'lucide-react';
 import { useApp, useRecruiter } from '../../context/AppContext';
 import { ERROR_MESSAGES } from '../../lib/errors';
 import { initials, timeAgo } from '../../lib/format';
@@ -9,10 +9,11 @@ import { STATUS_META } from './status';
 
 export default function ApplicantManager({ jobId, status }: { jobId: string; status: ApplicationStatus | 'all' }) {
   const { studentById, run, navigate, notify } = useApp();
-  const { jobs, applications: all, agreements } = useRecruiter();
+  const { jobs, applications: all, agreements, boostedApplicationIds } = useRecruiter();
+  const priority = (a: Application) => Number(a.status === 'pending') * 2 + Number(boostedApplicationIds.includes(a.id));
   const applications = all
     .filter((a) => (jobId === 'all' || a.jobId === jobId) && (status === 'all' || a.status === status))
-    .sort((a, b) => Number(b.status === 'pending') - Number(a.status === 'pending'));
+    .sort((a, b) => priority(b) - priority(a));
 
   if (applications.length === 0) {
     return (
@@ -54,11 +55,11 @@ export default function ApplicantManager({ jobId, status }: { jobId: string; sta
                 <p className="text-xs text-muted">
                   {student.phone
                     ? `MSSV ${student.studentId}, điện thoại ${student.phone}`
-                    : 'Số điện thoại và MSSV hiện sau khi bạn duyệt ca hoặc mời ký.'}
+                    : 'Số điện thoại và MSSV hiện sau khi duyệt hoặc mời ký, hoặc sau khi đồng ý nếu sinh viên chọn như vậy.'}
                 </p>
               </div>
               <div className="text-right">
-                <p className="text-lg font-semibold leading-none text-brand">{student.reliabilityScore}%</p>
+                <p className="text-lg font-semibold leading-none text-link">{student.reliabilityScore}%</p>
                 <p className="text-xs text-muted">Độ tin cậy</p>
               </div>
             </div>
@@ -68,6 +69,7 @@ export default function ApplicantManager({ jobId, status }: { jobId: string; sta
             <p className="mt-2 flex flex-wrap items-center gap-2 text-[13px]">
               <span>Ca mong muốn: {application.preferredShifts.join(', ')}</span>
               <span className={meta.chip}>{meta.label}</span>
+              {boostedApplicationIds.includes(application.id) && <span className="chip-warn">Ưu tiên (trả phí)</span>}
               {agreement && (
                 <span className={locked ? 'chip-safe' : 'chip-neutral'}>
                   {locked ? 'Sinh viên đã đồng ý biên bản' : 'Biên bản chờ sinh viên đồng ý'}
@@ -101,6 +103,9 @@ export default function ApplicantManager({ jobId, status }: { jobId: string; sta
               >
                 <FileSignature size={15} />
                 {agreement ? 'Mở thỏa thuận A4' : 'Mời ký thỏa thuận A4'}
+              </button>
+              <button type="button" className="btn-neutral" onClick={() => navigate('messages', { type: 'conversation', applicationId: application.id })}>
+                <MessageSquare size={15} /> Nhắn tin
               </button>
             </div>
           </article>

@@ -2,21 +2,22 @@ import clsx from 'clsx';
 import { IdCard, Lock } from 'lucide-react';
 import { useState } from 'react';
 import { useApp, useStudent } from '../../context/AppContext';
-import { DAYS, FIRST_HOUR, HOUR_COUNT, WEEKLY_LIMIT, countCells, hourLabel, isNightHour } from '../../lib/calc';
+import { DAYS, FIRST_HOUR, HOUR_COUNT, countCells, hourLabel, isNightHour } from '../../lib/calc';
 import type { CellState } from '../../types';
 import AvailabilityCardModal from './AvailabilityCardModal';
 
 const CELL: Record<CellState, { label: string; mark: string; className: string }> = {
-  empty: { label: 'Trống', mark: '', className: 'bg-white hover:bg-slate-100' },
-  study: { label: 'Lịch học', mark: 'Học', className: 'bg-slate-600 text-white hover:bg-slate-700' },
+  empty: { label: 'Trống', mark: '', className: 'bg-surface hover:bg-slate-100' },
+  study: { label: 'Lịch học', mark: 'Học', className: 'bg-ink text-white hover:bg-ink-dark' },
   available: { label: 'Có thể làm', mark: 'Làm', className: 'bg-brand text-white hover:bg-brand-dark' },
 };
 
 export default function DeadZoneTimetable() {
   const { run, notify, availableHours } = useApp();
-  const { data } = useStudent();
+  const { data, me } = useStudent();
+  const limit = me.weeklyLimit;
   const [cardOpen, setCardOpen] = useState(false);
-  const over = availableHours > WEEKLY_LIMIT;
+  const over = availableHours > limit;
   const studyHours = countCells(data.timetable, 'study');
 
   return (
@@ -41,7 +42,7 @@ export default function DeadZoneTimetable() {
 
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
         <span className="flex items-center gap-1.5">
-          <i className="h-3 w-3 rounded-sm bg-slate-600" /> Lịch học ({studyHours} giờ)
+          <i className="h-3 w-3 rounded-sm bg-ink" /> Lịch học ({studyHours} giờ)
         </span>
         <span className="flex items-center gap-1.5">
           <i className="h-3 w-3 rounded-sm bg-brand" /> Có thể làm ({availableHours} giờ)
@@ -53,7 +54,7 @@ export default function DeadZoneTimetable() {
 
       {over && (
         <p role="alert" className="mt-2 rounded border border-red-200 bg-red-50 px-3 py-2 text-[13px] font-medium text-red-700">
-          Bạn đang để {availableHours} giờ có thể làm, vượt giới hạn {WEEKLY_LIMIT} giờ/tuần. Hãy bỏ bớt {availableHours - WEEKLY_LIMIT} giờ.
+          Bạn đang để {availableHours} giờ có thể làm, vượt giới hạn {limit} giờ/tuần bạn đặt. Hãy bỏ bớt {availableHours - limit} giờ.
         </p>
       )}
 

@@ -2,7 +2,7 @@ import clsx from 'clsx';
 import { AlertTriangle, CheckCircle2, ShieldAlert } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useApp, useStudent } from '../../context/AppContext';
-import { analyzeText, type ScanLevel } from '../../data/scamDetector';
+import { SCAN_THRESHOLDS, analyzeText, type ScanLevel } from '../../data/scamDetector';
 import BlacklistFeed from './BlacklistFeed';
 import Checklist5Point from './Checklist5Point';
 
@@ -43,7 +43,9 @@ const LEVELS: Record<ScanLevel, { label: string; advice: string; box: string; ba
 
 export default function ScamScanner() {
   const { intent, clearIntent } = useApp();
-  const { blacklist } = useStudent();
+  const { blacklist, settings } = useStudent();
+  const sensitivity = settings.scamSensitivity;
+  const [warnAt, dangerAt] = SCAN_THRESHOLDS[sensitivity];
   const [input, setInput] = useState('');
   const [analyzed, setAnalyzed] = useState('');
 
@@ -55,8 +57,8 @@ export default function ScamScanner() {
   }, [intent, clearIntent]);
 
   const result = useMemo(
-    () => (analyzed.trim() ? analyzeText(analyzed, blacklist) : null),
-    [analyzed, blacklist],
+    () => (analyzed.trim() ? analyzeText(analyzed, blacklist, sensitivity) : null),
+    [analyzed, blacklist, sensitivity],
   );
   const level = result ? LEVELS[result.level] : null;
   const stale = result !== null && input !== analyzed;
@@ -68,6 +70,7 @@ export default function ScamScanner() {
           <h1 className="text-xl font-semibold">Thẩm định tin tuyển dụng</h1>
           <p className="mt-1 text-[13px] text-muted">
             Phân tích ngay trên trình duyệt của bạn theo bộ quy tắc từ khóa. Nội dung không được gửi đi đâu.
+            {sensitivity === 'strict' && ' Đang dùng mức nhạy nghiêm ngặt.'}
           </p>
           <textarea
             className="input mt-3 resize-y"
@@ -111,13 +114,15 @@ export default function ScamScanner() {
 
             <div className="relative mt-3 h-2 rounded-sm bg-slate-200">
               <div className={clsx('h-full rounded-sm', level.bar)} style={{ width: `${result.score}%` }} />
-              <span aria-hidden="true" className="absolute inset-y-0 left-[20%] w-0.5 bg-white" />
-              <span aria-hidden="true" className="absolute inset-y-0 left-[60%] w-0.5 bg-white" />
+              <span aria-hidden="true" className="absolute inset-y-0 w-0.5 bg-surface" style={{ left: `${warnAt}%` }} />
+              <span aria-hidden="true" className="absolute inset-y-0 w-0.5 bg-surface" style={{ left: `${dangerAt}%` }} />
             </div>
             <div className="mt-1 flex justify-between text-xs text-muted">
-              <span>An toàn: dưới 20%</span>
-              <span>Cảnh báo: 20 - 60%</span>
-              <span>Nguy hiểm: trên 60%</span>
+              <span>An toàn: dưới {warnAt}%</span>
+              <span>
+                Cảnh báo: {warnAt} - {dangerAt}%
+              </span>
+              <span>Nguy hiểm: trên {dangerAt}%</span>
             </div>
 
             <h2 className="mt-4 text-sm font-semibold">Nội dung đã phân tích</h2>

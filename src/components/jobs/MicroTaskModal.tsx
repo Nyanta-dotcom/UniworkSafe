@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { useApp, useStudent } from '../../context/AppContext';
 import { ERROR_MESSAGES } from '../../lib/errors';
 import { availabilitySnapshot, daysFittingShift } from '../../lib/calc';
-import { daysUntil, formatDate } from '../../lib/format';
+import { daysUntil, formatDate, formatVND } from '../../lib/format';
+import { APPLICATION_BOOST_PRICE } from '../../lib/promotion';
 import type { Job } from '../../types';
 import Field from '../ui/Field';
 import Modal from '../ui/Modal';
@@ -12,11 +13,19 @@ const MIN_LENGTH = 30;
 
 export default function MicroTaskModal({ job, onClose }: { job: Job; onClose: () => void }) {
   const { run, notify, employerById, availableHours } = useApp();
-  const { data, applications } = useStudent();
+  const { data, applications, settings, promotions, walletBalance } = useStudent();
+  const { navigate } = useApp();
   const existing = applications.find((a) => a.jobId === job.id);
+  const boosted = promotions.some((p) => p.target.type === 'application' && p.target.applicationId === existing?.id);
+
+  const boost = async () => {
+    if (!existing) return;
+    const result = await run('boostApplication', { applicationId: existing.id });
+    notify(result.ok ? 'Bài của bạn đã được ưu tiên.' : ERROR_MESSAGES[result.error], result.ok ? 'success' : 'error');
+  };
   const [answer, setAnswer] = useState('');
   const [shifts, setShifts] = useState<string[]>([]);
-  const [shareSchedule, setShareSchedule] = useState(true);
+  const [shareSchedule, setShareSchedule] = useState(settings.shareScheduleByDefault);
   const upcomingExams = data.exams.filter((e) => daysUntil(e.date) >= 0).length;
   const freeDays = availabilitySnapshot(data.timetable);
   const fitWarning = shifts
@@ -49,9 +58,36 @@ export default function MicroTaskModal({ job, onClose }: { job: Job; onClose: ()
       onClose={onClose}
       footer={
         existing ? (
-          <button type="button" className="btn-primary" onClick={onClose}>
-            Đóng
-          </button>
+          <>
+            {boosted ? (
+              <span className="chip-warn mr-auto self-center">Bài đang được ưu tiên</span>
+            ) : (
+              existing.status === 'pending' && (
+                <button
+                  type="button"
+                  className="btn-outline mr-auto"
+                  disabled={walletBalance < APPLICATION_BOOST_PRICE}
+                  title="Ví demo, không trừ tiền thật"
+                  onClick={() => void boost()}
+                >
+                  Ưu tiên bài nộp, {formatVND(APPLICATION_BOOST_PRICE)} (demo)
+                </button>
+              )
+            )}
+            <button
+              type="button"
+              className="btn-neutral"
+              onClick={() => {
+                onClose();
+                navigate('messages', { type: 'conversation', applicationId: existing.id });
+              }}
+            >
+              Nhắn cơ sở
+            </button>
+            <button type="button" className="btn-primary" onClick={onClose}>
+              Đóng
+            </button>
+          </>
         ) : (
           <>
             {missing.length > 0 && <p className="mr-auto self-center text-xs text-muted">Còn cần: {missing.join(', ')}.</p>}

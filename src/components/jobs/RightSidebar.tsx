@@ -50,7 +50,7 @@ export default function RightSidebar({ onOpenGuide }: { onOpenGuide: (guide: Gui
 
       <section className="card p-4">
         <h2 className="flex items-center gap-1.5 text-sm font-semibold">
-          <ShieldCheck size={16} className="text-brand" />
+          <ShieldCheck size={16} className="text-link" />
           Tra cứu rủi ro nhanh
         </h2>
         <p className="mt-1 text-xs text-muted">Dán số điện thoại, đường dẫn fanpage hoặc từ khóa trong tin tuyển dụng.</p>
@@ -70,10 +70,10 @@ export default function RightSidebar({ onOpenGuide }: { onOpenGuide: (guide: Gui
 
       <footer className="px-4 py-2 text-center text-xs text-muted">
         <div className="flex flex-wrap justify-center gap-x-3 gap-y-1">
-          <button type="button" className="hover:text-brand hover:underline" onClick={startTour}>
+          <button type="button" className="hover:text-link hover:underline" onClick={startTour}>
             Hướng dẫn sử dụng
           </button>
-          <button type="button" className="hover:text-brand hover:underline" onClick={() => onOpenGuide(GUIDES[2])}>
+          <button type="button" className="hover:text-link hover:underline" onClick={() => onOpenGuide(GUIDES[2])}>
             Quyền lợi sinh viên
           </button>
         </div>

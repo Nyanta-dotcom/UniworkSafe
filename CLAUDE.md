@@ -25,6 +25,7 @@ Tài liệu nguồn trong thư mục gốc: `Poster.png` (ảnh demo UI = bản 
 
 ## Design system (LinkedIn corporate flat)
 - Nền trang `#f4f2ee`; card `bg-white border border-[#e0e0e0] rounded-lg`; primary `#0a66c2` hover `#004182`; chữ chính `text-slate-900`, phụ `#666666`.
+- Giao diện có chế độ tối: dùng token (`bg-surface`, `text-link`, `slate-*`…), không viết `bg-white` hay mã hex cho bề mặt và chữ.
 - Semantic phẳng: emerald-700/50 (an toàn), amber (cảnh báo), red (nguy hiểm).
 - Font Inter (Google Fonts), antialiased, `tracking-[-0.01em]`.
 - **CẤM**: gradient, glow, shadow đậm (tối đa `shadow-sm`), `rounded-2xl`/`rounded-3xl`, hero banner lớn, emoji trong heading, slogan kịch tính.

@@ -5,11 +5,12 @@ const BAR = { safe: 'bg-brand', warning: 'bg-amber-500', danger: 'bg-red-600' };
 const NOTE = {
   safe: { text: 'Trong mức an toàn cho học tập', color: 'text-emerald-700' },
   warning: { text: 'Gần ngưỡng, cần theo dõi', color: 'text-amber-700' },
-  danger: { text: 'Vượt giới hạn 20 giờ', color: 'text-red-700' },
+  danger: { text: 'Vượt giới hạn giờ làm của bạn', color: 'text-red-700' },
 };
 
 export default function HoursBar({ hours, limit }: { hours: number; limit: number }) {
-  const level = gpaRisk(hours);
+  // Vượt giới hạn cá nhân (Cài đặt) thì báo đỏ, kể cả khi còn dưới 20 giờ.
+  const level = hours > limit ? 'danger' : gpaRisk(hours);
   return (
     <div>
       <div className="flex items-center justify-between text-xs">

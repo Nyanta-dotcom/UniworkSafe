@@ -1,7 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { api } from '../api/client';
 import type { CommandMap, CommandName, CommandOutput } from '../api/contract';
-import { ROLE_TABS, homeTab } from '../lib/access';
+import { canOpen, homeTab } from '../lib/access';
+import { applyAppearance } from '../lib/appearance';
+import { totalUnread } from '../lib/messages';
+import { mediaStore } from '../media/client';
 import { countCells, isNightHour, nextCellState } from '../lib/calc';
 import { reviewAverage } from '../server/snapshot';
 import type {
@@ -34,6 +37,7 @@ interface AppContextValue {
   login: (email: string, password: string) => Promise<Result>;
   register: (draft: RegisterDraft) => Promise<Result>;
   logout: () => Promise<void>;
+  changePassword: (current: string, next: string) => Promise<Result>;
   resetDemo: () => Promise<void>;
   run: <N extends CommandName>(name: N, input: CommandMap[N]['input']) => Promise<Result<CommandOutput<N>>>;
 
@@ -63,6 +67,11 @@ function readTab(): TabKey {
 
 /** Cập nhật hiển thị ngay cho thao tác nhập liên tục, trước khi "máy chủ" trả lời. */
 function applyOptimistic<N extends CommandName>(snapshot: Snapshot, name: N, input: CommandMap[N]['input']): Snapshot {
+  if (name === 'updateSettings') {
+    const patch = input as CommandMap['updateSettings']['input'];
+    if (patch.jobDefaults) return snapshot;
+    return { ...snapshot, settings: { ...snapshot.settings, ...patch } };
+  }
   if (snapshot.role !== 'student') return snapshot;
   const { data } = snapshot;
   if (name === 'setCalculator') {
@@ -101,7 +110,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [refresh]);
 
   // Chỉ cho mở những trang vai trò hiện tại được phép.
-  const activeTab = session && !ROLE_TABS[session.role].includes(tab) ? homeTab(session.role) : tab;
+  const activeTab = session && !canOpen(session.role, tab) ? homeTab(session.role) : tab;
 
   useEffect(() => {
     try {
@@ -158,12 +167,60 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setSession(null);
   };
 
+  // Giao diện (sáng/tối, giảm chuyển động) theo cài đặt của tài khoản đang đăng nhập.
+  const theme = session?.settings.theme;
+  const reduceMotion = session?.settings.reduceMotion;
+  useEffect(() => {
+    if (theme === undefined || reduceMotion === undefined) return applyAppearance();
+    return applyAppearance({ theme, reduceMotion });
+  }, [theme, reduceMotion]);
+
+  // Tự đăng xuất khi không thao tác trong khoảng thời gian đã chọn.
+  const idleMinutes = session?.settings.autoLogoutMinutes ?? 0;
+  const logoutRef = useRef<() => Promise<void>>(async () => {});
+  useEffect(() => {
+    if (!idleMinutes) return;
+    let last = Date.now();
+    const touch = () => {
+      last = Date.now();
+    };
+    const events = ['mousedown', 'keydown', 'touchstart', 'scroll'] as const;
+    events.forEach((name) => window.addEventListener(name, touch, { passive: true }));
+    const timer = window.setInterval(() => {
+      if (Date.now() - last >= idleMinutes * 60_000) void logoutRef.current();
+    }, 15_000);
+    return () => {
+      events.forEach((name) => window.removeEventListener(name, touch));
+      window.clearInterval(timer);
+    };
+  }, [idleMinutes]);
+
+  // Báo khi có tin nhắn mới đến (kể cả gửi từ thẻ trình duyệt khác).
+  const unread = session ? totalUnread(session.conversations, session.messages, session.role) : 0;
+  const previousUnread = useRef<{ accountId: string; count: number }>({ accountId: '', count: 0 });
+  useEffect(() => {
+    const accountId = session?.accountId ?? '';
+    const previous = previousUnread.current;
+    if (previous.accountId === accountId && unread > previous.count && session?.settings.notifyMessages) {
+      notify('Bạn có tin nhắn mới.', 'info');
+    }
+    previousUnread.current = { accountId, count: unread };
+  }, [unread, session?.accountId, session?.settings.notifyMessages, notify]);
+
   const resetDemo = async () => {
+    await mediaStore.clear().catch(() => {});
     await api.resetDemo();
     resetUi();
     await refresh();
     notify('Đã khôi phục dữ liệu mẫu.', 'info');
   };
+
+  logoutRef.current = async () => {
+    await logout();
+    notify('Đã tự đăng xuất vì không có thao tác.', 'info');
+  };
+
+  const changePassword = (current: string, next: string) => api.changePassword(current, next);
 
   const run = useCallback(
     async <N extends CommandName>(name: N, input: CommandMap[N]['input']) => {
@@ -202,6 +259,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     login,
     register,
     logout,
+    changePassword,
     resetDemo,
     run,
     navigate,

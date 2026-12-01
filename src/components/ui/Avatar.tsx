@@ -15,7 +15,7 @@ export default function Avatar({ text, size = 40, square = false, className }: A
       style={{ width: size, height: size, fontSize: Math.round(size * 0.36) }}
       className={clsx(
         'inline-flex shrink-0 select-none items-center justify-center font-semibold',
-        square ? 'rounded border border-line bg-slate-100 text-slate-700' : 'rounded-full bg-slate-800 text-white',
+        square ? 'rounded border border-line bg-slate-100 text-slate-700' : 'rounded-full bg-ink-dark text-white',
         className,
       )}
     >

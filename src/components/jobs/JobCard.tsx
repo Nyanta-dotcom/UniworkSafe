@@ -1,13 +1,17 @@
-import { BadgeCheck, Bookmark, BookmarkCheck, CheckCircle2, Clock, MapPin, Star } from 'lucide-react';
+import clsx from 'clsx';
+import { BadgeCheck, Bookmark, BookmarkCheck, CheckCircle2, Clock, MapPin, MessageSquare, Star } from 'lucide-react';
 import { useApp, useStudent } from '../../context/AppContext';
+import { CATEGORY_LABELS } from '../../lib/categories';
 import { formatDistance, formatScore, formatWageRange, timeAgo } from '../../lib/format';
-import type { Job } from '../../types';
+import type { Job, PackageId } from '../../types';
 import Avatar from '../ui/Avatar';
+import MediaImage from '../ui/MediaImage';
 import { STATUS_META } from './status';
 
-export default function JobCard({ job, onApply }: { job: Job; onApply: () => void }) {
+export default function JobCard({ job, tier, onApply }: { job: Job; tier?: PackageId; onApply: () => void }) {
   const { employerById, trustScoreOf, run, navigate, notify } = useApp();
-  const { data, applications } = useStudent();
+  const { data, applications, media } = useStudent();
+  const cover = media.find((m) => m.id === job.imageIds[0]);
   const employer = employerById(job.employerId);
   const application = applications.find((a) => a.jobId === job.id);
   const saved = data.savedJobIds.includes(job.id);
@@ -21,13 +25,21 @@ export default function JobCard({ job, onApply }: { job: Job; onApply: () => voi
   if (!employer) return null;
 
   return (
-    <article className="card p-4">
+    <article className={clsx('card overflow-hidden p-4', tier === 'premium' && '!border-brand ring-1 ring-brand')}>
+      {tier && <p className="mb-2 text-xs font-semibold text-muted">Được tài trợ</p>}
+      {cover && (
+        <MediaImage
+          src={cover.src}
+          alt={`${cover.caption || 'Ảnh'} - ${employer.name}`}
+          className={clsx('mb-3 w-full rounded', tier === 'premium' ? 'aspect-video' : 'aspect-[16/7]')}
+        />
+      )}
       <div className="flex gap-3">
         <Avatar text={employer.logoText} size={48} square />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-start justify-between gap-x-3">
             <h3 className="min-w-0 flex-1 basis-56 text-base font-semibold leading-snug">{job.title}</h3>
-            <p className="text-sm font-semibold text-brand">{formatWageRange(job.wageMin, job.wageMax)}</p>
+            <p className="text-sm font-semibold text-link">{formatWageRange(job.wageMin, job.wageMax)}</p>
           </div>
           <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[13px]">
             <span>{employer.name}</span>
@@ -60,6 +72,7 @@ export default function JobCard({ job, onApply }: { job: Job; onApply: () => voi
       </div>
 
       <div className="mt-2 flex flex-wrap gap-1.5">
+        <span className="chip-neutral">{CATEGORY_LABELS[job.category]}</span>
         <span className={job.zeroDeposit ? 'chip-safe' : 'chip-warn'}>
           {job.zeroDeposit ? 'Cam kết 0đ tiền cọc' : 'Chưa cam kết 0đ tiền cọc'}
         </span>
@@ -82,6 +95,11 @@ export default function JobCard({ job, onApply }: { job: Job; onApply: () => voi
           <span className="text-xs text-muted">Đăng {timeAgo(job.createdAt).toLowerCase()}</span>
         )}
         <div className="ml-auto flex flex-wrap gap-2">
+          {application && (
+            <button type="button" className="btn-neutral" onClick={() => navigate('messages', { type: 'conversation', applicationId: application.id })}>
+              <MessageSquare size={15} /> Nhắn cơ sở
+            </button>
+          )}
           <button type="button" className="btn-neutral" aria-pressed={saved} onClick={() => void toggleSave()}>
             {saved ? <BookmarkCheck size={15} /> : <Bookmark size={15} />}
             {saved ? 'Đã lưu' : 'Lưu tin'}

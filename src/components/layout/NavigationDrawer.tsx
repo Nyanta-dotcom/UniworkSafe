@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import { BookOpen, CircleHelp, RotateCcw, X } from 'lucide-react';
+import { BookOpen, CircleHelp, RotateCcw, Settings, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../../api/client';
 import { useApp, useSession } from '../../context/AppContext';
@@ -32,12 +32,12 @@ export default function NavigationDrawer({ onClose, onOpenGuide }: Props) {
 
   return (
     <div className="no-print fixed inset-0 z-40">
-      <div className="absolute inset-0 bg-slate-900/40" onClick={onClose} aria-hidden="true" />
+      <div className="absolute inset-0 bg-black/50" onClick={onClose} aria-hidden="true" />
       <aside
         role="dialog"
         aria-modal="true"
         aria-label="Menu điều hướng"
-        className="drawer-panel absolute inset-y-0 left-0 flex w-[300px] max-w-[85vw] flex-col border-r border-line bg-white"
+        className="drawer-panel absolute inset-y-0 left-0 flex w-[300px] max-w-[85vw] flex-col border-r border-line bg-surface"
       >
         <div className="flex items-center justify-between border-b border-line px-4 py-3">
           <span className="text-base font-semibold">UniWork Safe</span>
@@ -71,7 +71,7 @@ export default function NavigationDrawer({ onClose, onOpenGuide }: Props) {
             <button
               key={key}
               type="button"
-              className={clsx(rowClass, activeTab === key && 'bg-brand-soft font-semibold text-brand')}
+              className={clsx(rowClass, activeTab === key && 'bg-brand-soft font-semibold text-link')}
               onClick={() => {
                 navigate(key);
                 onClose();
@@ -84,6 +84,17 @@ export default function NavigationDrawer({ onClose, onOpenGuide }: Props) {
         </div>
 
         <div className="border-t border-line px-2 py-2">
+          <button
+            type="button"
+            className={clsx(rowClass, activeTab === 'settings' && 'bg-brand-soft font-semibold text-link')}
+            onClick={() => {
+              navigate('settings');
+              onClose();
+            }}
+          >
+            <Settings size={17} className="text-muted" />
+            Cài đặt
+          </button>
           <button
             type="button"
             className={rowClass}

@@ -2,7 +2,7 @@ import type { Database } from '../types';
 import { createSeedDatabase } from './seed';
 
 /** Đổi khóa khi cấu trúc hoặc dữ liệu mẫu thay đổi. */
-const DB_KEY = 'uws:db:v4';
+const DB_KEY = 'uws:db:v5';
 const SESSION_KEY = 'uws:session';
 
 export const DATABASE_STORAGE_KEY = DB_KEY;
@@ -13,7 +13,7 @@ export function loadDatabase(): Database {
     const raw = window.localStorage.getItem(DB_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Database;
-      if (parsed.version === 4) return parsed;
+      if (parsed.version === 5) return parsed;
     }
   } catch {
     /* Dữ liệu hỏng hoặc bị chặn lưu trữ: dùng dữ liệu mẫu. */
@@ -23,11 +23,13 @@ export function loadDatabase(): Database {
   return seed;
 }
 
-export function saveDatabase(db: Database): void {
+/** Trả false khi không ghi được (hết dung lượng, chế độ riêng tư chặn lưu trữ). */
+export function saveDatabase(db: Database): boolean {
   try {
     window.localStorage.setItem(DB_KEY, JSON.stringify(db));
+    return true;
   } catch {
-    /* Hết dung lượng hoặc chế độ riêng tư: thay đổi chỉ tồn tại trong thao tác hiện tại. */
+    return false;
   }
 }
 

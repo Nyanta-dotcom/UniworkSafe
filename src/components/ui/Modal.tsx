@@ -54,7 +54,7 @@ export default function Modal({ title, onClose, children, footer, size = 'md' }:
 
   return createPortal(
     <div
-      className="modal-root fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4"
+      className="modal-root fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
     >
       <div

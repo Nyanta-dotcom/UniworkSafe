@@ -200,7 +200,7 @@ export default function RecruiterAgreements() {
                 <li key={agreement.id}>
                   <button
                     type="button"
-                    className="w-full rounded py-2 text-left hover:text-brand"
+                    className="w-full rounded py-2 text-left hover:text-link"
                     onClick={() => setDraft(buildDraft(session, agreement.applicationId))}
                   >
                     <span className="block truncate text-[13px] font-semibold">{agreement.studentName}</span>

@@ -66,7 +66,7 @@ export default function LoginPage() {
                     onClick={() => void signIn(account.email, DEMO_PASSWORD)}
                     className="flex w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-slate-100 disabled:opacity-50"
                   >
-                    <Icon size={20} className="shrink-0 text-brand" />
+                    <Icon size={20} className="shrink-0 text-link" />
                     <span className="min-w-0 flex-1">
                       <span className="block text-sm font-semibold">{account.name}</span>
                       <span className="block text-xs text-muted">{account.note}</span>
@@ -76,7 +76,8 @@ export default function LoginPage() {
                 );
               })}
               <p className="px-4 pt-1 text-xs text-muted">
-                Mẹo trình diễn: mở hai thẻ trình duyệt, mỗi thẻ đăng nhập một vai trò.
+                Mẹo trình diễn: mở hai thẻ trình duyệt, mỗi thẻ đăng nhập một vai trò. Tin của Highlands Coffee là tin mẫu
+                minh họa, không phải tin tuyển dụng của thương hiệu này.
               </p>
             </div>
           )}
@@ -92,7 +93,7 @@ export default function LoginPage() {
                 aria-selected={mode === key}
                 onClick={() => setMode(key)}
                 className={`flex-1 border-b-2 pb-2 text-sm font-semibold ${
-                  mode === key ? 'border-brand text-brand' : 'border-transparent text-muted'
+                  mode === key ? 'border-brand text-link' : 'border-transparent text-muted'
                 }`}
               >
                 {key === 'login' ? 'Đăng nhập' : 'Đăng ký'}

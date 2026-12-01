@@ -7,7 +7,7 @@ type Result<T> = { ok: true; data: T } | { ok: false; error: ErrorCode };
 Thông báo tiếng Việt của mỗi mã lỗi: `lib/errors.ts`.
 
 ## A. ApiClient
-`login`, `register`, `logout`, `getSnapshot`, `execute(name, input)`, `resetDemo` (chỉ bản cục bộ), `subscribe`.
+`login`, `register`, `logout`, `changePassword` (WRONG_PASSWORD, WEAK_PASSWORD, SAME_PASSWORD), `getSnapshot`, `execute(name, input)`, `resetDemo` (chỉ bản cục bộ), `subscribe`.
 
 ## B. Lệnh
 | Lệnh | Vai trò | Lỗi chính |
@@ -25,6 +25,13 @@ Thông báo tiếng Việt của mỗi mã lỗi: `lib/errors.ts`.
 | addReview | SV→cơ sở; NTD→SV đã duyệt hoặc mời | FORBIDDEN, EDU_EMAIL_REQUIRED, ALREADY_REVIEWED, RATING_REQUIRED, COMMENT_TOO_SHORT |
 | updateStudentProfile | SV | NAME_REQUIRED, INVALID_PHONE, INVALID_EMAIL |
 | updateEmployerProfile | NTD | NAME_REQUIRED, INVALID_PHONE, ADDRESS_REQUIRED |
+| openConversation, sendMessage, markConversationRead, setConversationBlocked | cả hai (một bên của cuộc trò chuyện) | APPLICATION_NOT_FOUND, CONVERSATION_NOT_FOUND, CONVERSATION_BLOCKED, MESSAGE_INVALID |
+| reportConversation | SV | CONVERSATION_NOT_FOUND |
+| topUpWallet | cả hai | INVALID_AMOUNT |
+| buyJobPromotion | NTD (tin của mình) | PROMOTION_NOT_ALLOWED, ALREADY_PROMOTED, INSUFFICIENT_BALANCE |
+| boostApplication, recordImpressions | SV | APPLICATION_NOT_FOUND, ALREADY_PROMOTED, INSUFFICIENT_BALANCE |
+| addMedia, removeMedia, setJobImages | NTD (ảnh của mình) | MEDIA_LIMIT, MEDIA_NOT_FOUND, INVALID_IMAGE |
+| updateSettings | cả hai | INVALID_SETTING, INVALID_WAGE, BELOW_MIN_WAGE |
 
 Mọi lệnh: `UNAUTHENTICATED` khi chưa đăng nhập, `FORBIDDEN` khi sai vai trò. Hai lệnh cập nhật hồ sơ chỉ nhận trường được phép (không sửa được điểm tín nhiệm hay huy hiệu xác minh).
 
@@ -36,8 +43,11 @@ Mọi lệnh: `UNAUTHENTICATED` khi chưa đăng nhập, `FORBIDDEN` khi sai vai
 | POST `/auth/login` | `{email, password}` | `Result<{token}>` |
 | POST `/auth/register` | `RegisterDraft` | `Result<{token}>` |
 | POST `/auth/logout` | `{}` | `Result` |
+| POST `/auth/password` | `{current, next}` | `Result` |
 | GET `/me/snapshot` | — | `Result<Snapshot>` |
 | POST `/commands/{name}` | `{input}` | `Result<output>` |
+| POST `/media` | multipart `file` | `{url}` |
+| DELETE `/media?url=` | — | 204 |
 
 Xác thực: header `Authorization: Bearer <token>`; 401 khi token hết hạn. Lỗi nghiệp vụ vẫn trả JSON `Result`.
 

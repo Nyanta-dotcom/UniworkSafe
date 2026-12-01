@@ -9,3 +9,8 @@ dist
 # Tài liệu cuộc thi, không đưa lên kho
 UniWorkSafe.pdf
 Poster.png
+
+# Ảnh gốc người dùng đưa vào; bản dùng trong app nằm ở public/seed-media
+/Highland.jpg
+/gamezone.jpg
+/sleepbox.jpg

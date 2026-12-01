@@ -1,7 +1,7 @@
 import { CalendarClock, ChevronRight } from 'lucide-react';
 import { useApp, useRecruiter } from '../../context/AppContext';
-import { EXAM_LOOKAHEAD_DAYS } from '../../lib/calc';
 import { daysUntil, formatDay, formatScore, initials, timeAgo } from '../../lib/format';
+import { isActive } from '../../lib/promotion';
 import type { TabKey } from '../../types';
 import ReviewItem from '../reputation/ReviewItem';
 import { examCountdown } from '../schedule/ExamSchedule';
@@ -9,7 +9,9 @@ import Avatar from '../ui/Avatar';
 
 export default function Dashboard() {
   const { navigate, studentById, trustScoreOf } = useApp();
-  const { me, jobs, applications, agreements, reviews } = useRecruiter();
+  const { me, jobs, applications, agreements, reviews, settings, promotions } = useRecruiter();
+  const reach = promotions.filter((p) => isActive(p) && p.reachGoal > 0).reduce((total, p) => total + p.reach, 0);
+  const lookahead = settings.examLookaheadDays;
 
   const pending = applications.filter((a) => a.status === 'pending');
   const waiting = agreements.filter((a) => !a.acceptedAt);
@@ -20,13 +22,14 @@ export default function Dashboard() {
     .filter((a) => a.status === 'approved' || a.status === 'invited')
     .flatMap((a) => (a.exams ?? []).map((exam) => ({ ...exam, studentId: a.studentId })))
     .filter((e, i, list) => list.findIndex((x) => x.id === e.id && x.studentId === e.studentId) === i)
-    .filter((e) => daysUntil(e.date) >= 0 && daysUntil(e.date) <= EXAM_LOOKAHEAD_DAYS)
+    .filter((e) => daysUntil(e.date) >= 0 && daysUntil(e.date) <= lookahead)
     .sort((a, b) => a.date.localeCompare(b.date));
 
   const stats: { label: string; value: string; tab: TabKey }[] = [
     { label: 'Bài chờ duyệt', value: String(pending.length), tab: 'applicants' },
     { label: 'Tin đang mở', value: String(jobs.filter((j) => j.status === 'open').length), tab: 'myjobs' },
     { label: 'Biên bản chờ đồng ý', value: String(waiting.length), tab: 'agreement' },
+    { label: 'Lượt tiếp cận đang chạy', value: reach.toLocaleString('vi-VN'), tab: 'myjobs' },
     { label: 'Điểm tín nhiệm', value: formatScore(trustScoreOf(me.id, 'student_to_employer')), tab: 'reputation' },
   ];
 
@@ -47,10 +50,10 @@ export default function Dashboard() {
         </button>
       </header>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         {stats.map((stat) => (
           <button key={stat.label} type="button" className="card p-4 text-left hover:border-brand" onClick={() => navigate(stat.tab)}>
-            <span className="block text-3xl font-semibold text-brand">{stat.value}</span>
+            <span className="block text-3xl font-semibold text-link">{stat.value}</span>
             <span className="flex items-center justify-between text-[13px] text-muted">
               {stat.label} <ChevronRight size={14} />
             </span>
@@ -93,7 +96,7 @@ export default function Dashboard() {
         <div className="space-y-4">
           <section className="card p-4">
             <h2 className="flex items-center gap-2 text-base font-semibold">
-              <CalendarClock size={18} className="text-amber-700" /> Lịch thi trong {EXAM_LOOKAHEAD_DAYS} ngày
+              <CalendarClock size={18} className="text-amber-700" /> Lịch thi trong {lookahead} ngày
             </h2>
             {upcomingExams.length === 0 ? (
               <p className="mt-1 text-[13px] text-muted">Chưa có lịch thi nào của sinh viên đã duyệt hoặc mời ký.</p>

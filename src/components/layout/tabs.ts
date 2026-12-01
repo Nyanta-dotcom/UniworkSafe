@@ -5,6 +5,8 @@ import {
   FileSignature,
   LayoutDashboard,
   Megaphone,
+  MessageSquare,
+  Settings,
   ShieldCheck,
   UserRound,
   Users,
@@ -27,7 +29,9 @@ const META: Record<TabKey, TabMeta> = {
   agreement: { label: 'Thỏa thuận A4', icon: FileSignature },
   schedule: { label: 'Lịch an toàn', icon: CalendarClock },
   reputation: { label: 'Hồ sơ tín nhiệm', icon: BadgeCheck },
+  messages: { label: 'Nhắn tin', icon: MessageSquare },
   profile: { label: 'Hồ sơ', icon: UserRound },
+  settings: { label: 'Cài đặt', icon: Settings },
 };
 
 export const tabsFor = (role: Role): (TabMeta & { key: TabKey })[] =>

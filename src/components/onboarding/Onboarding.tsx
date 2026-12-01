@@ -1,4 +1,5 @@
 import { useApp, useSession } from '../../context/AppContext';
+import CategoryPicker from '../jobs/CategoryPicker';
 import Modal from '../ui/Modal';
 
 const STEPS = {
@@ -15,7 +16,7 @@ const STEPS = {
 };
 
 export default function Onboarding() {
-  const { finishOnboarding } = useApp();
+  const { finishOnboarding, run } = useApp();
   const session = useSession();
   const name = session.role === 'student' ? session.me.fullName : session.me.name;
 
@@ -45,7 +46,7 @@ export default function Onboarding() {
             {index < list.length - 1 && (
               <span aria-hidden="true" className="absolute left-[13px] top-7 h-[calc(100%-28px)] w-px bg-brand" />
             )}
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-brand text-[13px] font-semibold text-brand">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-brand text-[13px] font-semibold text-link">
               {index + 1}
             </span>
             <div>
@@ -55,6 +56,13 @@ export default function Onboarding() {
           </li>
         ))}
       </ol>
+
+      {session.role === 'student' && (
+        <div className="mt-4 border-t border-line pt-3">
+          <p className="mb-2 text-sm font-semibold">Bạn muốn tìm loại việc nào? (có thể bỏ qua)</p>
+          <CategoryPicker value={session.settings.jobInterests} onChange={(jobInterests) => void run('updateSettings', { jobInterests })} />
+        </div>
+      )}
     </Modal>
   );
 }

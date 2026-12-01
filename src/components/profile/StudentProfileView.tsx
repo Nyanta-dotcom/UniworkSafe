@@ -23,7 +23,7 @@ export default function StudentProfileView() {
         <section className="card overflow-hidden">
           <Banner className="h-44" />
           <div className="px-6 pb-5">
-            <Avatar text={initials(student.fullName)} size={140} className="relative -mt-[88px] border-4 border-white" />
+            <Avatar text={initials(student.fullName)} size={140} className="relative -mt-[88px] border-4 border-surface" />
             <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
                 <h1 className="flex flex-wrap items-center gap-2 text-2xl font-semibold">
@@ -104,8 +104,8 @@ export default function StudentProfileView() {
       <aside className="space-y-3">
         <section className="card p-4">
           <h2 className="text-sm font-semibold">Điểm tín nhiệm</h2>
-          <p className="mt-1 flex items-center gap-2 text-2xl font-bold text-brand">
-            <Star size={20} className="fill-brand" /> {formatScore(score)} / 5.0
+          <p className="mt-1 flex items-center gap-2 text-2xl font-bold text-link">
+            <Star size={20} className="fill-link" /> {formatScore(score)} / 5.0
           </p>
           <p className="text-xs text-muted">Từ {reviews.length} đánh giá của nhà tuyển dụng</p>
         </section>

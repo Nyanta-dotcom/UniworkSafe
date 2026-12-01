@@ -5,7 +5,7 @@ import { useApp } from '../../context/AppContext';
 
 const ICONS = {
   success: <CheckCircle2 size={18} className="text-emerald-600" />,
-  info: <Info size={18} className="text-brand" />,
+  info: <Info size={18} className="text-link" />,
   error: <AlertCircle size={18} className="text-red-600" />,
 };
 

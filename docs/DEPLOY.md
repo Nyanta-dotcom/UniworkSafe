@@ -5,6 +5,11 @@
 - Đã có `vercel.json`. Khi muốn triển khai, chạy `vercel` trong thư mục dự án.
 - Người xem **không** thấy dữ liệu của nhau, và nút đăng nhập nhanh vẫn hiện.
 
+## Trước khi công khai bản demo
+- Gỡ hoặc đổi dữ liệu mẫu mang thương hiệu thật (Highlands Coffee) và ảnh chưa rõ quyền sử dụng.
+- Ví và quảng bá là giả lập; thanh toán thật cần cổng thanh toán và đối soát ở máy chủ.
+- Ảnh: xây `POST /media` lưu lên cloud, kiểm loại và dung lượng tệp ở máy chủ.
+
 ## Phương án B: dùng máy chủ thật (cần xây thêm)
 1. Xây máy chủ theo hợp đồng HTTP trong `API.md` §C.
 2. Đặt biến môi trường `VITE_API_MODE=http`, `VITE_API_BASE_URL=<địa chỉ máy chủ>`.

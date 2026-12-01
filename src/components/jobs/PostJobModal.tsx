@@ -4,7 +4,11 @@ import { useApp, useRecruiter } from '../../context/AppContext';
 import { MIN_HOURLY_WAGE } from '../../lib/calc';
 import { ERROR_MESSAGES } from '../../lib/errors';
 import { formatVND } from '../../lib/format';
-import type { JobDraft, Shift } from '../../types';
+import { CATEGORIES, CATEGORY_LABELS } from '../../lib/categories';
+import { MAX_JOB_IMAGES } from '../../server/marketing';
+import type { JobCategory, JobDraft, Shift } from '../../types';
+import { useMediaUpload } from '../profile/MediaLibrary';
+import MediaImage from '../ui/MediaImage';
 import Field from '../ui/Field';
 import Modal from '../ui/Modal';
 
@@ -12,18 +16,22 @@ const FORM_ID = 'post-job-form';
 
 export default function PostJobModal({ onClose, onPosted }: { onClose: () => void; onPosted: () => void }) {
   const { run, notify } = useApp();
-  const { me } = useRecruiter();
+  const { me, settings, media } = useRecruiter();
+  const upload = useMediaUpload();
+  const defaults = settings.jobDefaults;
   const [error, setError] = useState('');
   const [draft, setDraft] = useState<JobDraft>({
     title: '',
-    wageMin: 24000,
-    wageMax: 27000,
+    wageMin: defaults.wageMin,
+    wageMax: defaults.wageMax,
     shifts: [{ label: 'Ca chiều', start: '13:00', end: '17:00' }],
     address: me.address,
     distanceKm: me.distanceKm,
-    zeroDeposit: true,
-    examFlexible: true,
-    microTask: '',
+    zeroDeposit: defaults.zeroDeposit,
+    examFlexible: defaults.examFlexible,
+    microTask: defaults.microTask,
+    category: 'fnb',
+    imageIds: [],
   });
 
   const set = <K extends keyof JobDraft>(key: K, value: JobDraft[K]) => setDraft((d) => ({ ...d, [key]: value }));
@@ -78,6 +86,57 @@ export default function PostJobModal({ onClose, onPosted }: { onClose: () => voi
             />
           )}
         </Field>
+        <Field label="Loại việc (tệp sinh viên sẽ thấy tin)" className="sm:col-span-2">
+          {(props) => (
+            <select {...props} className="input" value={draft.category} onChange={(e) => set('category', e.target.value as JobCategory)}>
+              {CATEGORIES.map((category) => (
+                <option key={category} value={category}>
+                  {CATEGORY_LABELS[category]}
+                </option>
+              ))}
+            </select>
+          )}
+        </Field>
+
+        <fieldset className="sm:col-span-2">
+          <legend className="label">
+            Ảnh của tin ({draft.imageIds.length}/{MAX_JOB_IMAGES}), ảnh đầu tiên làm ảnh bìa
+          </legend>
+          <div className="flex flex-wrap gap-2">
+            {media.map((item) => {
+              const picked = draft.imageIds.includes(item.id);
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-pressed={picked}
+                  aria-label={item.caption || 'Ảnh của cơ sở'}
+                  disabled={!picked && draft.imageIds.length >= MAX_JOB_IMAGES}
+                  onClick={() => set('imageIds', picked ? draft.imageIds.filter((id) => id !== item.id) : [...draft.imageIds, item.id])}
+                  className={`overflow-hidden rounded border-2 disabled:opacity-40 ${picked ? 'border-brand' : 'border-transparent'}`}
+                >
+                  <MediaImage src={item.src} alt="" className="h-16 w-24" />
+                </button>
+              );
+            })}
+            <label className="flex h-[68px] w-24 cursor-pointer items-center justify-center rounded border border-dashed border-slate-400 text-center text-xs text-muted hover:border-brand">
+              Tải ảnh mới
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className="sr-only"
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = '';
+                  if (!file) return;
+                  const item = await upload(file, 'poster');
+                  if (item) setDraft((d) => (d.imageIds.length < MAX_JOB_IMAGES ? { ...d, imageIds: [...d.imageIds, item.id] } : d));
+                }}
+              />
+            </label>
+          </div>
+        </fieldset>
+
         <Field label="Lương tối thiểu (đ/giờ)" hint={`Không thấp hơn ${formatVND(MIN_HOURLY_WAGE)}/giờ theo quy định.`}>
           {(props) => (
             <input

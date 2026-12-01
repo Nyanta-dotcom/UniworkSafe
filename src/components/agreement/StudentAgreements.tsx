@@ -83,7 +83,10 @@ export default function StudentAgreements() {
               <p className="mt-2 text-xs text-muted">Thao tác này ghi nhận trên ứng dụng, không thay cho chữ ký trên giấy.</p>
             </>
           )}
-          <button type="button" className="btn-outline mt-3 w-full" onClick={() => window.print()}>
+          <button type="button" className="btn-neutral mt-3 w-full" onClick={() => navigate('messages', { type: 'conversation', applicationId: selected.applicationId })}>
+            Nhắn cơ sở
+          </button>
+          <button type="button" className="btn-outline mt-2 w-full" onClick={() => window.print()}>
             <Printer size={15} /> In / Xuất PDF
           </button>
         </section>
