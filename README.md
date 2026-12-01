@@ -38,12 +38,12 @@ Trang đăng nhập có nút vào ngay, không cần gõ mật khẩu:
 |---|---|---|
 | Nguyễn Văn An | Sinh viên | Biên bản đang chờ đồng ý |
 | Phạm Khánh Linh | Sinh viên | Bài nộp đang chờ duyệt, tin nhắn |
-| The Coffee Haven | Nhà tuyển dụng | Ứng viên và lịch thi cần xếp |
+| Nest Sleepbox Đà Nẵng | Nhà tuyển dụng | Ứng viên và lịch thi cần xếp |
 | Bong Coffee | Nhà tuyển dụng | Tin đang quảng bá, tin nhắn |
 | Pixel Arena Game Lounge | Nhà tuyển dụng | Chưa xác minh nên không quảng bá được |
 
 **Kịch bản demo** (mở hai thẻ trình duyệt trên cùng một máy):
-1. Thẻ 1 vào **The Coffee Haven** → Ứng viên: xem lịch rảnh, lịch thi của Linh.
+1. Thẻ 1 vào **Nest Sleepbox Đà Nẵng** → Ứng viên: xem lịch rảnh, lịch thi của Linh.
 2. Bấm "Mời ký thỏa thuận A4" cho Linh → "Gửi cho sinh viên".
 3. Thẻ 2 vào **Phạm Khánh Linh** → Thỏa thuận A4 → đọc, đồng ý, in.
 4. Thẻ 1 thấy biên bản chuyển sang "đã đồng ý".

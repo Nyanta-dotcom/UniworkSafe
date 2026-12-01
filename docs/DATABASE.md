@@ -1,6 +1,6 @@
 # DATABASE — UniWork Safe
 
-Bản giả lập: một object `Database` (JSON) ở `localStorage["uws:db:v6"]`. Kiểu đầy đủ trong `src/types.ts`. Khi chuyển sang DBMS thật, mỗi mảng là một bảng.
+Bản giả lập: một object `Database` (JSON) ở `localStorage["uws:db:v7"]`. Kiểu đầy đủ trong `src/types.ts`. Khi chuyển sang DBMS thật, mỗi mảng là một bảng.
 
 ## 1. Bảng
 | Bảng | Khóa chính | Khóa ngoại / ghi chú |
@@ -43,7 +43,7 @@ reviews: authorId → targetId (cơ sở hoặc sinh viên)
 |---|---|---|
 | Bong Coffee | bong-coffee.jpg | Cơ sở minh họa; ảnh do người dùng cung cấp |
 | Pixel Arena Game Lounge | pixel-arena.jpg | Minh họa, chưa xác minh (demo quy tắc quảng bá) |
-| Nest Sleepbox Đà Nẵng | nest-sleepbox.jpg | Minh họa |
+| Nest Sleepbox Đà Nẵng | nest-sleepbox.jpg | Cơ sở demo chính: ứng viên, lịch thi, biên bản gửi An, tin nhắn (thay The Coffee Haven) |
 
 Ảnh lấy từ nguồn bên ngoài cần được xác nhận quyền sử dụng.
 
@@ -51,8 +51,8 @@ reviews: authorId → targetId (cơ sở hoặc sinh viên)
 | Nhóm | Nội dung |
 |---|---|
 | Tài khoản | 6 sinh viên + 6 cơ sở, dùng chung một mật khẩu demo (hằng `DEMO_PASSWORD`) |
-| Đăng nhập nhanh | Nguyễn Văn An, Phạm Khánh Linh, The Coffee Haven, Quán Cơm Nhà Mộc |
+| Đăng nhập nhanh | Nguyễn Văn An, Phạm Khánh Linh, Nest Sleepbox, Bong Coffee, Pixel Arena |
 | Tin / bài nộp | 8 tin; 5 bài (Linh chờ, Huy đã duyệt, Vy chờ, An một mời ký và một chờ) |
-| Biên bản | 1 biên bản The Coffee Haven gửi An, chờ đồng ý |
+| Biên bản | 1 biên bản Nest Sleepbox gửi An, chờ đồng ý |
 | Đánh giá / blacklist / news | 8 / 6 / 4 |
 | Lịch | Lịch rảnh và lịch thi cho An, Linh, Huy, Vy |

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { api } from '../../api/client';
 import { useApp, useSession } from '../../context/AppContext';
 import { GUIDES, type Guide } from '../../data/guides';
+import Logo from '../ui/Logo';
 import Modal from '../ui/Modal';
 import { tabsFor } from './tabs';
 
@@ -40,7 +41,10 @@ export default function NavigationDrawer({ onClose, onOpenGuide }: Props) {
         className="drawer-panel absolute inset-y-0 left-0 flex w-[300px] max-w-[85vw] flex-col border-r border-line bg-surface"
       >
         <div className="flex items-center justify-between border-b border-line px-4 py-3">
-          <span className="text-base font-semibold">UniWork Safe</span>
+          <span className="flex items-center gap-2 text-base font-semibold">
+            <Logo size={28} />
+            UniWork Safe
+          </span>
           <button ref={closeButton} type="button" className="btn-ghost" onClick={onClose} aria-label="Đóng menu">
             <X size={18} />
           </button>

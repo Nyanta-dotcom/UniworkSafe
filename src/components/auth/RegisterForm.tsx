@@ -24,9 +24,9 @@ const EMPTY = {
 
 type Key = keyof typeof EMPTY;
 
-export default function RegisterForm() {
+export default function RegisterForm({ initialRole = 'student' }: { initialRole?: Role }) {
   const { register } = useApp();
-  const [role, setRole] = useState<Role>('student');
+  const [role, setRole] = useState<Role>(initialRole);
   const [form, setForm] = useState(EMPTY);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);

@@ -6,6 +6,7 @@ import { ROLE_LABEL, homeTab } from '../../lib/access';
 import { initials } from '../../lib/format';
 import { totalUnread } from '../../lib/messages';
 import Avatar from '../ui/Avatar';
+import Logo from '../ui/Logo';
 import { tabsFor } from './tabs';
 
 export default function Navbar({ onOpenDrawer }: { onOpenDrawer: () => void }) {
@@ -79,9 +80,9 @@ export default function Navbar({ onOpenDrawer }: { onOpenDrawer: () => void }) {
           type="button"
           onClick={() => navigate(homeTab(session.role))}
           aria-label="UniWork Safe - Trang chủ"
-          className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded bg-brand text-sm font-bold text-white"
+          className="shrink-0 rounded"
         >
-          UW
+          <Logo />
         </button>
         <div className="relative min-w-0 flex-1 lg:w-32 lg:flex-none xl:w-44">
           <Search size={16} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-600" />

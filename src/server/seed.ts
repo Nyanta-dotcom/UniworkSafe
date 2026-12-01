@@ -47,21 +47,6 @@ const an: StudentProfile = {
   weeklyLimit: 20,
 };
 
-const haven: Employer = {
-  id: 'emp-haven',
-  name: 'The Coffee Haven',
-  logoText: 'CH',
-  category: 'F&B - Quán cà phê',
-  managerName: 'Trần Thị Minh Thư',
-  phone: '0900000201',
-  address: '21 Lê Lợi, phường Hải Châu, TP. Đà Nẵng',
-  distanceKm: 0.25,
-  campusName: CAMPUS,
-  verified: true,
-  commitments: ['Không thu tiền cọc', 'Không giữ giấy tờ gốc', 'Đổi ca khi báo lịch thi trước 5 ngày', 'Không phạt tiền, không trừ lương'],
-  trustScore: 4.8,
-};
-
 const employers: Employer[] = [
   {
     id: 'emp-nhamoc',
@@ -242,8 +227,8 @@ const imageEmployers: Employer[] = [
     distanceKm: 1.1,
     campusName: CAMPUS,
     verified: true,
-    commitments: ['Không thu tiền cọc', 'Không phạt tiền, không trừ lương'],
-    trustScore: 4.4,
+    commitments: ['Không thu tiền cọc', 'Không giữ giấy tờ gốc', 'Đổi ca khi báo lịch thi trước 5 ngày', 'Không phạt tiền, không trừ lương'],
+    trustScore: 4.8,
   },
 ];
 
@@ -254,27 +239,6 @@ const seedMedia: MediaItem[] = [
 ];
 
 const jobDrafts: Omit<Job, 'status'>[] = [
-  {
-    id: 'job-barista',
-    category: 'fnb',
-    imageIds: [],
-    employerId: 'emp-haven',
-    title: 'Nhân viên pha chế và phục vụ (linh hoạt lịch thi)',
-    wageMin: 23000,
-    wageMax: 26000,
-    shifts: [
-      { label: 'Ca sáng', start: '07:00', end: '11:30' },
-      { label: 'Ca chiều', start: '13:00', end: '17:00' },
-    ],
-    address: '21 Lê Lợi, phường Hải Châu',
-    distanceKm: 0.25,
-    zeroDeposit: true,
-    examFlexible: true,
-    microTask:
-      'Giờ cao điểm, một khách phản ánh bị pha nhầm đồ uống trong khi phía sau còn năm khách đang chờ. Bạn sẽ nói gì và xử lý theo ba bước nào?',
-    tags: ['Đào tạo từ đầu', 'Nghỉ theo lịch thi'],
-    createdAt: ago(5),
-  },
   {
     id: 'job-comtrua',
     category: 'fnb',
@@ -333,20 +297,20 @@ const jobDrafts: Omit<Job, 'status'>[] = [
     createdAt: ago(30),
   },
   {
-    id: 'job-phucvutoi',
-    category: 'fnb',
-    imageIds: [],
-    employerId: 'emp-haven',
-    title: 'Phục vụ bàn ca tối cuối tuần',
+    id: 'job-nest-weekend',
+    category: 'leisure',
+    imageIds: ['media-sleepbox'],
+    employerId: 'emp-nest',
+    title: 'Hỗ trợ dọn buồng ngủ cuối tuần',
     wageMin: 25000,
     wageMax: 27000,
     shifts: [{ label: 'Tối cuối tuần', start: '17:30', end: '21:30' }],
-    address: '21 Lê Lợi, phường Hải Châu',
-    distanceKm: 0.25,
+    address: '34 Trần Phú, phường Hải Châu',
+    distanceKm: 1.1,
     zeroDeposit: true,
     examFlexible: true,
     microTask:
-      'Bạn làm vỡ một chiếc ly và làm ướt túi của khách. Hãy viết lời xin lỗi và hai việc bạn làm ngay sau đó.',
+      'Khi dọn buồng, bạn thấy khách vừa trả phòng để quên một chiếc ví. Bạn làm gì ngay lúc đó và báo lại thế nào?',
     tags: ['Chỉ thứ Bảy và Chủ nhật'],
     createdAt: ago(48),
   },
@@ -467,10 +431,10 @@ const peers: PeerSeed[] = [
 const applications: Application[] = [
   {
     id: 'app-linh',
-    jobId: 'job-barista',
+    jobId: 'job-sleepbox',
     studentId: 'sv-linh',
     answer:
-      'Em xin lỗi khách, xác nhận lại đúng món và làm lại ngay. Em báo đồng nghiệp hỗ trợ hàng chờ, mời khách ngồi và mang đồ ra tận bàn.',
+      'Em trấn an khách quên mật mã trước, xác nhận đúng người rồi mới mở tủ. Sau đó em sang nhắc nhẹ buồng bên giữ yên lặng và ghi sổ trực.',
     preferredShifts: ['Ca chiều'],
     status: 'pending',
     createdAt: ago(3),
@@ -483,10 +447,10 @@ const applications: Application[] = [
   },
   {
     id: 'app-huy',
-    jobId: 'job-barista',
+    jobId: 'job-sleepbox',
     studentId: 'sv-huy',
     answer:
-      'Em sẽ xin lỗi, đổi ly mới cho khách trước rồi quay lại phục vụ hàng chờ theo thứ tự, sau ca ghi lại lỗi để tránh lặp lại.',
+      'Em nhắc buồng gây ồn trước vì ảnh hưởng nhiều người, xin khách quên mật mã chờ hai phút, rồi kiểm tra giấy tờ và hỗ trợ mở tủ.',
     preferredShifts: ['Ca sáng', 'Ca chiều'],
     status: 'approved',
     createdAt: ago(4),
@@ -498,10 +462,10 @@ const applications: Application[] = [
   },
   {
     id: 'app-vy',
-    jobId: 'job-phucvutoi',
+    jobId: 'job-nest-weekend',
     studentId: 'sv-vy',
     answer:
-      'Em xin lỗi chị, em lấy khăn khô lau túi ngay, dọn mảnh vỡ để không ai bị đứt tay rồi báo quản lý để hỗ trợ chị.',
+      'Em không mở ví, chụp lại vị trí tìm thấy, báo quản lý ngay và cùng lập biên bản, sau đó gọi cho khách theo số đã đăng ký.',
     preferredShifts: ['Tối cuối tuần'],
     status: 'pending',
     createdAt: ago(26),
@@ -512,11 +476,11 @@ const applications: Application[] = [
     exams: [{ id: 'exam-vy-1', subject: 'Tiếng Anh du lịch', date: inDays(4) }],
   },
   {
-    id: 'app-an-barista',
-    jobId: 'job-barista',
+    id: 'app-an-sleepbox',
+    jobId: 'job-sleepbox',
     studentId: 'sv-an',
     answer:
-      'Em xin lỗi và nhắc lại món khách đã gọi, pha lại ly đúng trong khi báo khách chờ phía sau khoảng hai phút, cuối cùng cảm ơn khách đã góp ý.',
+      'Em xin lỗi vì sự bất tiện, kiểm tra thông tin đặt buồng của khách quên mật mã, hỗ trợ mở tủ rồi sang nhắc buồng bên nói nhỏ lại.',
     preferredShifts: ['Ca chiều'],
     status: 'invited',
     createdAt: ago(28),
@@ -537,7 +501,7 @@ const reviewDrafts: Omit<Review, 'authorId'>[] = [
   {
     id: 'rv-1',
     direction: 'student_to_employer',
-    targetId: 'emp-haven',
+    targetId: 'emp-nest',
     authorName: 'Phạm Khánh Linh',
     authorVerifiedEdu: true,
     ratings: { onTimePay: 5, examRespect: 5, fairPenalty: 5 },
@@ -547,7 +511,7 @@ const reviewDrafts: Omit<Review, 'authorId'>[] = [
   {
     id: 'rv-2',
     direction: 'student_to_employer',
-    targetId: 'emp-haven',
+    targetId: 'emp-nest',
     authorName: 'Đỗ Gia Huy',
     authorVerifiedEdu: true,
     ratings: { onTimePay: 5, examRespect: 4, fairPenalty: 5 },
@@ -764,7 +728,6 @@ const studentEmails: Record<string, string> = Object.fromEntries(
 );
 
 const employerEmails: Record<string, string> = {
-  'emp-haven': 'quanly@coffeehaven.example',
   'emp-nhamoc': 'quanly@comnhamoc.example',
   'emp-trangmoi': 'quanly@sachtrangmoi.example',
   'emp-phoxanh': 'quanly@phoxanh.example',
@@ -779,9 +742,9 @@ const employerEmails: Record<string, string> = {
 export const QUICK_ACCOUNTS = [
   { email: an.email, name: an.fullName, role: 'student', note: 'Có biên bản đang chờ đồng ý' },
   { email: peers[0].email, name: peers[0].fullName, role: 'student', note: 'Có bài nộp đang chờ duyệt' },
-  { email: employerEmails['emp-haven'], name: haven.name, role: 'recruiter', note: 'Có ứng viên và lịch thi cần xếp' },
-  { email: employerEmails['emp-bong'], name: 'Bong Coffee', role: 'recruiter', note: 'Có tin đang quảng bá và tin nhắn' },
-  { email: employerEmails['emp-arena'], name: 'Pixel Arena Game Lounge', role: 'recruiter', note: 'Chưa xác minh nên chưa quảng bá được' },
+  { email: employerEmails['emp-nest'], name: 'Nest Sleepbox Đà Nẵng', role: 'recruiter', note: 'Có ứng viên và lịch thi cần xếp', photo: 'nest-sleepbox.jpg' },
+  { email: employerEmails['emp-bong'], name: 'Bong Coffee', role: 'recruiter', note: 'Có tin đang quảng bá và tin nhắn', photo: 'bong-coffee.jpg' },
+  { email: employerEmails['emp-arena'], name: 'Pixel Arena Game Lounge', role: 'recruiter', note: 'Chưa xác minh nên chưa quảng bá được', photo: 'pixel-arena.jpg' },
 ] as const;
 
 const account = (profileId: string, email: string, role: Account['role']): Account => ({
@@ -847,10 +810,10 @@ export function createSeedDatabase(): Database {
 
   const conversations: Conversation[] = [
     {
-      id: 'conv-haven-an',
-      applicationId: 'app-an-barista',
+      id: 'conv-nest-an',
+      applicationId: 'app-an-sleepbox',
       studentId: an.id,
-      employerId: haven.id,
+      employerId: 'emp-nest',
       createdAt: ago(5),
       lastMessageAt: ago(3),
       studentReadAt: ago(5),
@@ -879,8 +842,8 @@ export function createSeedDatabase(): Database {
   });
 
   const messages: Message[] = [
-    say('msg-1', 'conv-haven-an', 'recruiter', 5, 'Chào An, quán đã gửi biên bản thỏa thuận trong mục Thỏa thuận A4. Em đọc kỹ giúp chị nhé.'),
-    say('msg-2', 'conv-haven-an', 'recruiter', 3, 'Nếu đồng ý thì em có thể bắt đầu ca chiều từ tuần sau. Có lịch thi em cứ báo trước.'),
+    say('msg-1', 'conv-nest-an', 'recruiter', 5, 'Chào An, cơ sở đã gửi biên bản thỏa thuận trong mục Thỏa thuận A4. Em đọc kỹ giúp chị nhé.'),
+    say('msg-2', 'conv-nest-an', 'recruiter', 3, 'Nếu đồng ý thì em có thể bắt đầu ca chiều từ tuần sau. Có lịch thi em cứ báo trước.'),
     say('msg-3', 'conv-bong-linh', 'recruiter', 1, 'Chào Linh, chi nhánh đã nhận bài của em. Em có đi được ca chiều thứ Hai và thứ Tư không?'),
     say('msg-4', 'conv-bong-linh', 'student', 0.5, 'Dạ em đi được cả hai ngày. Em có thi giữa kỳ tuần tới nên xin báo trước ạ.'),
   ];
@@ -919,33 +882,35 @@ export function createSeedDatabase(): Database {
     createdAt: p.startsAt,
   }));
 
-  const interests: Record<string, JobCategory[]> = { [an.id]: ['fnb', 'leisure'], 'sv-linh': ['fnb'] };
+  const interests: Record<string, JobCategory[]> = { [an.id]: ['fnb', 'leisure'], 'sv-linh': ['fnb', 'leisure'] };
+
+  const nest = imageEmployers.find((e) => e.id === 'emp-nest')!;
 
   const agreement: Agreement = {
-    id: 'agr-an-haven',
-    applicationId: 'app-an-barista',
-    employerId: haven.id,
+    id: 'agr-an-nest',
+    applicationId: 'app-an-sleepbox',
+    employerId: nest.id,
     studentProfileId: an.id,
-    employerName: haven.name,
-    employerRep: haven.managerName,
-    employerPhone: haven.phone,
-    employerAddress: haven.address,
+    employerName: nest.name,
+    employerRep: nest.managerName,
+    employerPhone: nest.phone,
+    employerAddress: nest.address,
     studentName: an.fullName,
     studentId: an.studentId,
     studentUniversity: an.university,
     studentPhone: an.phone,
-    position: jobDrafts[0].title,
-    workplace: haven.address,
+    position: imageJobs.find((j) => j.id === 'job-sleepbox')!.title,
+    workplace: nest.address,
     wage: 24000,
-    shiftText: 'Ca chiều 13:00 - 17:00',
-    hoursPerWeek: 8,
+    shiftText: 'Ca chiều 13:00 - 18:00',
+    hoursPerWeek: 10,
     startDate: inDays(7),
     payCycle: 'monthly',
     place: 'Đà Nẵng',
     createdAt: ago(6),
   };
 
-  const employerList = [haven, ...employers, ...imageEmployers];
+  const employerList = [...employers, ...imageEmployers];
   const profileIds = [an.id, ...peerProfiles.map((p) => p.id), ...employerList.map((e) => e.id)];
   const wallets = Object.fromEntries(profileIds.map((id) => [id, 500000]));
   promotions.forEach((p) => {
