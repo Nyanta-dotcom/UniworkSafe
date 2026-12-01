@@ -22,11 +22,11 @@ Trang đăng nhập có nút vào nhanh cho 4 tài khoản. Muốn gõ tay: emai
 5. Thẻ 2: đăng xuất, vào **Nguyễn Văn An** → Thẩm định tin → "Thử với tin rủi ro" → Lịch an toàn.
 
 ## Thử các tính năng mới
-- Nhắn tin: một thẻ vào **Highlands Coffee**, một thẻ vào **Phạm Khánh Linh**.
+- Nhắn tin: một thẻ vào **Bong Coffee**, một thẻ vào **Phạm Khánh Linh**.
 - Quảng bá: The Coffee Haven → Tin của tôi → Quảng bá tin (ví demo, không trừ tiền thật).
 - Lọc tệp: Nguyễn Văn An → chip "Loại việc bạn quan tâm".
 
-> **Lưu ý:** tin "Highlands Coffee" là tin mẫu minh họa, không phải tin tuyển dụng của thương hiệu này. Không công khai hoặc deploy khi còn dữ liệu và ảnh này.
+> **Lưu ý:** mọi cơ sở và tin tuyển dụng là dữ liệu minh họa, không có tuyển dụng thật.
 
 Làm lại từ đầu: menu ☰ → "Khôi phục dữ liệu mẫu".
 

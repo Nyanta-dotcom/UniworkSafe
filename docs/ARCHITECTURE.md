@@ -9,7 +9,7 @@ components/*  ──>  context/AppContext  ──>  api/client (ApiClient)
                                               └── api/httpClient       (VITE_API_MODE=http)
 
 server/localClient ─> auth.ts · commands.ts (kiểm quyền) · snapshot.ts (lọc dữ liệu)
-                   ─> database.ts ─> localStorage "uws:db:v4"; phiên ở sessionStorage
+                   ─> database.ts ─> localStorage "uws:db:v6"; phiên ở sessionStorage
 ```
 
 Nguyên tắc:

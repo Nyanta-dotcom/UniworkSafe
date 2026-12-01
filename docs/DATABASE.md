@@ -1,6 +1,6 @@
 # DATABASE — UniWork Safe
 
-Bản giả lập: một object `Database` (JSON) ở `localStorage["uws:db:v5"]`. Kiểu đầy đủ trong `src/types.ts`. Khi chuyển sang DBMS thật, mỗi mảng là một bảng.
+Bản giả lập: một object `Database` (JSON) ở `localStorage["uws:db:v6"]`. Kiểu đầy đủ trong `src/types.ts`. Khi chuyển sang DBMS thật, mỗi mảng là một bảng.
 
 ## 1. Bảng
 | Bảng | Khóa chính | Khóa ngoại / ghi chú |
@@ -38,14 +38,14 @@ reviews: authorId → targetId (cơ sở hoặc sinh viên)
 - Từ chối bài thì rút biên bản chưa được đồng ý.
 - Tiền công ≥ `MIN_HOURLY_WAGE`; ca không sau 22:00; giờ/tuần 1–20.
 
-## Dữ liệu mẫu vòng 4 (từ 3 ảnh người dùng cung cấp)
+## Dữ liệu mẫu vòng 4
 | Cơ sở | Ảnh | Ghi chú |
 |---|---|---|
-| Highlands Coffee - chi nhánh Hải Châu | highlands-store.jpg | **Thương hiệu có thật; tin và tài khoản là bịa để minh họa.** Không công khai hoặc deploy khi còn dữ liệu này. |
-| Pixel Arena Game Lounge | pixel-arena.jpg | Hư cấu, chưa xác minh (demo quy tắc quảng bá) |
-| Nest Sleepbox Đà Nẵng | nest-sleepbox.jpg | Hư cấu |
+| Bong Coffee | bong-coffee.jpg | Cơ sở minh họa; ảnh do người dùng cung cấp |
+| Pixel Arena Game Lounge | pixel-arena.jpg | Minh họa, chưa xác minh (demo quy tắc quảng bá) |
+| Nest Sleepbox Đà Nẵng | nest-sleepbox.jpg | Minh họa |
 
-Ảnh lấy từ nguồn bên ngoài: cần xác nhận quyền sử dụng trước khi công bố.
+Ảnh lấy từ nguồn bên ngoài cần được xác nhận quyền sử dụng.
 
 ## 4. Dữ liệu mẫu (`server/seed.ts`) — đã duyệt, bối cảnh Đà Nẵng / VNUK, toàn bộ hư cấu
 | Nhóm | Nội dung |

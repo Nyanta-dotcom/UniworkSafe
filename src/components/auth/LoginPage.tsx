@@ -76,8 +76,7 @@ export default function LoginPage() {
                 );
               })}
               <p className="px-4 pt-1 text-xs text-muted">
-                Mẹo trình diễn: mở hai thẻ trình duyệt, mỗi thẻ đăng nhập một vai trò. Tin của Highlands Coffee là tin mẫu
-                minh họa, không phải tin tuyển dụng của thương hiệu này.
+                Mẹo trình diễn: mở hai thẻ trình duyệt, mỗi thẻ đăng nhập một vai trò.
               </p>
             </div>
           )}
@@ -129,7 +128,8 @@ export default function LoginPage() {
           )}
           {api.isLocalDemo && (
             <p className="mt-4 text-xs text-muted">
-              Bản demo lưu tài khoản ngay trong trình duyệt này. Đừng dùng mật khẩu bạn đang dùng ở nơi khác.
+              Đây là bản demo đồ án: mọi cơ sở, tin tuyển dụng, đánh giá và số tiền đều là dữ liệu minh họa, không có tuyển dụng thật. Tài
+              khoản chỉ lưu trong trình duyệt này; đừng dùng mật khẩu bạn đang dùng ở nơi khác.
             </p>
           )}
         </section>

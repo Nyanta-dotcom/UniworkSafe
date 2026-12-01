@@ -1,0 +1,14 @@
+# Chỉ gửi mã cần để build lên Vercel
+node_modules
+dist
+docs
+brand
+UniWorkSafe.pdf
+Poster.png
+/Highland.jpg
+/gamezone.jpg
+/sleepbox.jpg
+CLAUDE.md
+.env
+.env.*
+/Bong coffee.jpg

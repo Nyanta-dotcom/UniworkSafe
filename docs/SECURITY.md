@@ -30,7 +30,7 @@ Backend hiện chạy trong trình duyệt nên **người dùng có DevTools đ
 | Email `.edu.vn` do người dùng tự khai | Trung bình | Gửi mã xác thực qua email trường |
 | Khóa đăng nhập chỉ tính trong một thẻ | Thấp | Giới hạn theo IP và tài khoản ở máy chủ |
 | Vite 5 (bản dev) có cảnh báo bảo mật, bản vá nằm ở Vite 8 | Thấp, chỉ khi chạy `npm run dev` | Chạy dev ở localhost (mặc định); trình diễn qua mạng LAN thì dùng `npm run demo:lan` (bản build tĩnh) thay cho dev server |
-| Dữ liệu mẫu dùng thương hiệu thật và ảnh chưa rõ quyền | Pháp lý | Thay bằng dữ liệu hư cấu trước khi công khai |
+| Một số ảnh mẫu chưa rõ quyền sử dụng | Pháp lý | Thay bằng ảnh tự chụp hoặc được phép dùng |
 
 ## 4. Tương thích
 | Hạng mục | Trạng thái |

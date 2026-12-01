@@ -1,4 +1,7 @@
-# Triển khai bản demo (chưa thực hiện)
+# Triển khai bản demo
+
+**Đã triển khai:** https://uniwork-safe.vercel.app (01/12/2026, dự án Vercel `nyanta1/uniwork-safe`, chế độ `local`).
+Cập nhật bản mới: chạy `vercel deploy --prod` trong thư mục dự án. Dự án **không** tự triển khai khi push GitHub (đã ngắt kết nối).
 
 ## Phương án A: demo tĩnh trên Vercel (không cần máy chủ)
 - Giữ `VITE_API_MODE=local`. Mỗi người xem có dữ liệu riêng trong trình duyệt của họ.
@@ -6,7 +9,7 @@
 - Người xem **không** thấy dữ liệu của nhau, và nút đăng nhập nhanh vẫn hiện.
 
 ## Trước khi công khai bản demo
-- Gỡ hoặc đổi dữ liệu mẫu mang thương hiệu thật (Highlands Coffee) và ảnh chưa rõ quyền sử dụng.
+- Không đưa tên thương hiệu thật vào dữ liệu mẫu; kiểm tra quyền sử dụng các ảnh trong `public/seed-media/`.
 - Ví và quảng bá là giả lập; thanh toán thật cần cổng thanh toán và đối soát ở máy chủ.
 - Ảnh: xây `POST /media` lưu lên cloud, kiểm loại và dung lượng tệp ở máy chủ.
 

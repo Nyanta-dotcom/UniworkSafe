@@ -2,7 +2,7 @@ import type { Database } from '../types';
 import { createSeedDatabase } from './seed';
 
 /** Đổi khóa khi cấu trúc hoặc dữ liệu mẫu thay đổi. */
-const DB_KEY = 'uws:db:v5';
+const DB_KEY = 'uws:db:v6';
 const SESSION_KEY = 'uws:session';
 
 export const DATABASE_STORAGE_KEY = DB_KEY;

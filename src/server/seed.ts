@@ -137,10 +137,10 @@ const employers: Employer[] = [
 
 const imageJobs: Omit<Job, 'status'>[] = [
   {
-    id: 'job-highlands',
+    id: 'job-bong',
     category: 'fnb',
-    imageIds: ['media-highlands'],
-    employerId: 'emp-highlands',
+    imageIds: ['media-bong'],
+    employerId: 'emp-bong',
     title: 'Nhân viên pha chế và phục vụ bán thời gian',
     wageMin: 25000,
     wageMax: 27000,
@@ -154,7 +154,7 @@ const imageJobs: Omit<Job, 'status'>[] = [
     zeroDeposit: true,
     examFlexible: true,
     microTask:
-      'Giờ cao điểm, máy tính tiền bị lỗi trong khi một khách mua mang đi đang rất vội. Bạn sẽ nói gì với khách và xử lý theo thứ tự nào?',
+      'Tối cuối tuần quán kín bàn, một bàn cạnh cửa kính phản ánh đã chờ nước 15 phút. Bạn sẽ nói gì và xử lý theo thứ tự nào?',
     tags: ['Tin mẫu minh họa', 'Được hướng dẫn pha chế', 'Không nhận ca sau 22:00'],
     createdAt: ago(2),
   },
@@ -204,11 +204,11 @@ const imageJobs: Omit<Job, 'status'>[] = [
 
 const imageEmployers: Employer[] = [
   {
-    id: 'emp-highlands',
-    name: 'Highlands Coffee - chi nhánh Hải Châu',
-    logoText: 'HC',
-    category: 'F&B - Chuỗi cà phê',
-    managerName: 'Quản lý chi nhánh (demo)',
+    id: 'emp-bong',
+    name: 'Bong Coffee',
+    logoText: 'BC',
+    category: 'F&B - Quán cà phê',
+    managerName: 'Lý Thanh Bông',
     phone: '0900000207',
     address: '120 Bạch Đằng, phường Hải Châu',
     distanceKm: 0.9,
@@ -248,7 +248,7 @@ const imageEmployers: Employer[] = [
 ];
 
 const seedMedia: MediaItem[] = [
-  { id: 'media-highlands', ownerId: 'emp-highlands', kind: 'store', caption: 'Mặt tiền cửa hàng', src: 'seed:highlands-store.jpg', createdAt: ago(48) },
+  { id: 'media-bong', ownerId: 'emp-bong', kind: 'store', caption: 'Không gian trong quán', src: 'seed:bong-coffee.jpg', createdAt: ago(48) },
   { id: 'media-arena', ownerId: 'emp-arena', kind: 'store', caption: 'Khu máy chơi game', src: 'seed:pixel-arena.jpg', createdAt: ago(48) },
   { id: 'media-sleepbox', ownerId: 'emp-nest', kind: 'store', caption: 'Dãy buồng ngủ', src: 'seed:nest-sleepbox.jpg', createdAt: ago(48) },
 ];
@@ -770,7 +770,7 @@ const employerEmails: Record<string, string> = {
   'emp-phoxanh': 'quanly@phoxanh.example',
   'emp-saomai': 'quanly@giasusaomai.example',
   'emp-sacmau': 'quanly@insacmau.example',
-  'emp-highlands': 'tuyendung.haichau@highlands.demo.example',
+  'emp-bong': 'quanly@bongcoffee.example',
   'emp-arena': 'quanly@pixelarena.example',
   'emp-nest': 'quanly@nestsleepbox.example',
 };
@@ -780,7 +780,7 @@ export const QUICK_ACCOUNTS = [
   { email: an.email, name: an.fullName, role: 'student', note: 'Có biên bản đang chờ đồng ý' },
   { email: peers[0].email, name: peers[0].fullName, role: 'student', note: 'Có bài nộp đang chờ duyệt' },
   { email: employerEmails['emp-haven'], name: haven.name, role: 'recruiter', note: 'Có ứng viên và lịch thi cần xếp' },
-  { email: employerEmails['emp-highlands'], name: 'Highlands Coffee (mẫu)', role: 'recruiter', note: 'Có tin đang quảng bá và tin nhắn' },
+  { email: employerEmails['emp-bong'], name: 'Bong Coffee', role: 'recruiter', note: 'Có tin đang quảng bá và tin nhắn' },
   { email: employerEmails['emp-arena'], name: 'Pixel Arena Game Lounge', role: 'recruiter', note: 'Chưa xác minh nên chưa quảng bá được' },
 ] as const;
 
@@ -832,9 +832,9 @@ export function createSeedDatabase(): Database {
     a.studentId === an.id ? { ...a, availability: availabilitySnapshot(timetable), exams } : a,
   );
 
-  const highlandsApplication: Application = {
-    id: 'app-linh-highlands',
-    jobId: 'job-highlands',
+  const bongApplication: Application = {
+    id: 'app-linh-bong',
+    jobId: 'job-bong',
     studentId: 'sv-linh',
     answer:
       'Em xin lỗi khách vì phải chờ, ghi món ra giấy và báo giá theo bảng, mời khách thanh toán tiền mặt rồi báo quản lý ca để nhập lại sau.',
@@ -857,10 +857,10 @@ export function createSeedDatabase(): Database {
       employerReadAt: ago(3),
     },
     {
-      id: 'conv-highlands-linh',
-      applicationId: highlandsApplication.id,
+      id: 'conv-bong-linh',
+      applicationId: bongApplication.id,
       studentId: 'sv-linh',
-      employerId: 'emp-highlands',
+      employerId: 'emp-bong',
       createdAt: ago(1),
       lastMessageAt: ago(0.5),
       studentReadAt: ago(0.5),
@@ -881,15 +881,15 @@ export function createSeedDatabase(): Database {
   const messages: Message[] = [
     say('msg-1', 'conv-haven-an', 'recruiter', 5, 'Chào An, quán đã gửi biên bản thỏa thuận trong mục Thỏa thuận A4. Em đọc kỹ giúp chị nhé.'),
     say('msg-2', 'conv-haven-an', 'recruiter', 3, 'Nếu đồng ý thì em có thể bắt đầu ca chiều từ tuần sau. Có lịch thi em cứ báo trước.'),
-    say('msg-3', 'conv-highlands-linh', 'recruiter', 1, 'Chào Linh, chi nhánh đã nhận bài của em. Em có đi được ca chiều thứ Hai và thứ Tư không?'),
-    say('msg-4', 'conv-highlands-linh', 'student', 0.5, 'Dạ em đi được cả hai ngày. Em có thi giữa kỳ tuần tới nên xin báo trước ạ.'),
+    say('msg-3', 'conv-bong-linh', 'recruiter', 1, 'Chào Linh, chi nhánh đã nhận bài của em. Em có đi được ca chiều thứ Hai và thứ Tư không?'),
+    say('msg-4', 'conv-bong-linh', 'student', 0.5, 'Dạ em đi được cả hai ngày. Em có thi giữa kỳ tuần tới nên xin báo trước ạ.'),
   ];
 
   const promotions: Promotion[] = [
     {
-      id: 'promo-highlands',
-      ownerId: 'emp-highlands',
-      target: { type: 'job', jobId: 'job-highlands' },
+      id: 'promo-bong',
+      ownerId: 'emp-bong',
+      target: { type: 'job', jobId: 'job-bong' },
       packageId: 'standard',
       price: 99000,
       reachGoal: 1000,
@@ -966,7 +966,7 @@ export function createSeedDatabase(): Database {
     employers: employerList,
     studentData,
     jobs: [...imageJobs, ...jobDrafts].map((job) => ({ ...job, status: 'open' as const })),
-    applications: [highlandsApplication, ...seededApplications],
+    applications: [bongApplication, ...seededApplications],
     agreements: [agreement],
     reviews: reviewDrafts.map((r) => ({ ...r, authorId: authorIds[r.authorName] })),
     blacklist,
